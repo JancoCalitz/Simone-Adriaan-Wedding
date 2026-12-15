@@ -1,9 +1,13 @@
 // Makes the QR codes guests scan, and a page of table cards to print. Run with: npm run qr
 import { mkdir, writeFile } from "node:fs/promises";
 import QRCode from "qrcode";
+import { EVENTS } from "../src/events.js";
 
 const SITE = "https://jancocalitz.github.io/Simone-Adriaan-Wedding/";
-const EVENTS = ["wedding", "kitchen-tea"];
+const weddingDate = EVENTS.find(({ id }) => id === "wedding")
+  .date.split("-")
+  .reverse()
+  .join(" · ");
 const CARDS_PER_PAGE = 4;
 
 const uploadLink = (event) => `${SITE}#/upload?${new URLSearchParams({ event })}`;
@@ -11,7 +15,7 @@ const uploadLink = (event) => `${SITE}#/upload?${new URLSearchParams({ event })}
 function cardsPage(qrSvg) {
   const card = `<article>
       <h1>Simonè &amp; Adriaan</h1>
-      <p class="date">18 · 12 · 2026</p>
+      <p class="date">${weddingDate}</p>
       ${qrSvg}
       <p class="lead">Deel jou foto's met ons</p>
       <p>Skandeer met jou foon se kamera</p>
@@ -42,7 +46,7 @@ function cardsPage(qrSvg) {
 }
 
 await mkdir("qr-codes", { recursive: true });
-for (const event of EVENTS) {
+for (const { id: event } of EVENTS) {
   const file = `qr-codes/${event}.png`;
   await QRCode.toFile(file, uploadLink(event), {
     width: 1200,
