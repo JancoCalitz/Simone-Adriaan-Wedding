@@ -36,6 +36,7 @@ The site covers two events, each with its own tab and its own photos:
 | Timeline concept | Photos placed by camera timestamp into the day's schedule |
 | Backup plan | After the wedding, download the whole bucket and copy it to the couple's own Drive |
 | Events | Two tabs: Wedding, and Kitchen Tea / Bachelors. Each photo has an `event` value |
+| Upload code | None. Guests scan, type a name and upload |
 | Who sees photos | Anyone with the link, live |
 | Videos | Not now; possibly later |
 | Languages | English and Afrikaans, with a switch |
@@ -57,7 +58,7 @@ Setup progress (see section 4):
 - [x] Local folder linked to the GitHub repo
 - [x] Node, Git and `wrangler login` confirmed
 - [x] D1 database, Worker and bindings (live at `https://wedding-api.calitzjanco.workers.dev`)
-- [ ] Secrets `UPLOAD_CODE` and `ADMIN_CODE`
+- [x] Secret `ADMIN_CODE` (the only secret; guests need no code)
 - [ ] Spending alert
 - [x] Phase 1 code: site, upload, gallery, both tabs, both languages
 - [x] Site published at `https://jancocalitz.github.io/Simone-Adriaan-Wedding/` (every push to `main` republishes it)
@@ -71,7 +72,7 @@ Setup progress (see section 4):
 
 ### Owner does these (Claude Code cannot)
 1. Confirm `node -v` and `git --version` work, and run `npx wrangler login` then `npx wrangler whoami`.
-2. Type the secrets themselves when prompted: `UPLOAD_CODE` and `ADMIN_CODE`.
+2. Set the `ADMIN_CODE` secret themselves.
 3. Create a billing/usage alert in the Cloudflare dashboard (Notifications), if offered.
 4. Later, only if needed for large videos: create an R2 API token (Object Read & Write, one bucket).
 5. Enable GitHub Pages in the repo settings when there is something to publish.
@@ -90,7 +91,7 @@ Setup progress (see section 4):
    - R2 bucket binding name `PHOTOS` to `simone-adriaan-photos`
    - D1 binding name `DB` to `wedding-db`
 6. Deploy once and confirm the workers.dev address responds.
-7. Tell the owner the exact `wrangler secret put UPLOAD_CODE` and `ADMIN_CODE` commands to run.
+7. Tell the owner how to set the `ADMIN_CODE` secret.
 8. Storage test: put and list a test object, then remove it.
 
 ## 5. Architecture
@@ -106,7 +107,7 @@ Guest phone --QR--> Static site (GitHub Pages)
 ```
 
 ### Worker endpoints (all with a CORS allow-list for the site origin only)
-- `POST /api/upload` : requires upload code header; validates type and size; creates a random
+- `POST /api/upload` : open to anyone with the link; validates type and size; creates a random
   id; stores the file and thumbnail in R2; inserts a row in D1.
 - `GET /api/photos?cursor=...&moment=...` : paged list of non-hidden photos, newest/oldest by `taken_at`.
 - `GET /api/img/:key` : streams an object from R2 with long cache headers (`immutable`).
@@ -115,7 +116,7 @@ Guest phone --QR--> Static site (GitHub Pages)
 - `GET /api/photos?removed=1` : the removed photos, admin only.
 - `GET /api/home` : photos picked for the home screen. `POST /api/admin/home/photo` adds one;
   `POST /api/admin/home` changes the order or words, or deletes one.
-- `GET /api/messages`, `POST /api/messages` (upload code) : notes for the couple.
+- `GET /api/messages`, `POST /api/messages` : notes for the couple.
   `POST /api/admin/messages` removes or restores one.
 - `GET /api/health` : simple check.
 
@@ -123,7 +124,8 @@ Rules:
 - Object keys: `photos/{id}.jpg`, `thumbs/{id}.jpg`, `videos/{id}.mp4`. `id` is a random UUID, so two guests can never overwrite each other.
 - Allowed types: JPEG, PNG, WebP, HEIC (converted client-side if possible), MP4/MOV for video.
 - Size limits: images after compression should be under ~3 MB; videos max 30 seconds and a hard size cap. **Verify the current Workers request-body limit in Cloudflare's docs before allowing video through the Worker.** If it is too small, switch videos to presigned direct-to-R2 uploads (needs the R2 API token).
-- The upload code is a light gate, not strong security. It travels in the QR link, so assume anyone with the link can upload. Add per-IP rate limiting if Cloudflare offers it on the free plan, and cap uploads per request.
+- There is no upload code, by the owner's choice: uploading must be as easy as possible. Anyone with the link
+  can upload. A high per-network rate limit stops floods, and the admin can remove photos and messages.
 - Never log or return secrets. Never expose the bucket publicly.
 
 ## 6. Database schema
@@ -197,7 +199,7 @@ upload queue.
 **Phase 4: Extras (only if time).** Favourites shown on the home screen, missions, voice-note guestbook, live wall, post-wedding story page.
 
 **Phase 5: Before the day.** Test on 5-10 real phones including older Androids and weak signal.
-Remove `localhost` from the CORS policy. Set the upload code. Dry-run with friends.
+Remove `localhost` from the CORS policy. Dry-run with friends.
 
 **Phase 6: After the day.** Download the whole bucket and copy it to the couple's Drive. Switch the
 site to "memory mode" with a thank-you. Consider turning uploads off.
@@ -219,7 +221,7 @@ site to "memory mode" with a thank-you. Consider turning uploads off.
 ## 12. Safety rules for Claude Code
 
 - Ask before any `--remote` command, any deploy, and any command that changes cloud resources.
-- Never print, log or commit secrets (`UPLOAD_CODE`, `ADMIN_CODE`, R2 keys). Secrets are set with `wrangler secret put` by the owner.
+- Never print, log or commit secrets (`ADMIN_CODE`, R2 keys). Secrets are set with `wrangler secret put` by the owner.
 - Never make the bucket public or enable `r2.dev`.
 - Never commit photos or test uploads to the repo.
 - Keep a note of what each command did, so the owner can follow along.
