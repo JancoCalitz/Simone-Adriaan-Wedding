@@ -76,19 +76,6 @@ export function uploadPhoto({ id, prepared, guestName, event }) {
   return postPhoto("/api/upload", prepared, fields);
 }
 
-export async function fetchMessages(cursor) {
-  const query = cursor ? `?${new URLSearchParams({ cursor })}` : "";
-  return (await request(`/api/messages${query}`)).json();
-}
-
-export function sendMessage(message) {
-  return postJson("/api/messages", message);
-}
-
-export function changeMessage(change, token) {
-  return postJson("/api/admin/messages", change, bearer(token));
-}
-
 export async function fetchHome() {
   return (await request("/api/home")).json();
 }

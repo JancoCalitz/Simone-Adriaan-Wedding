@@ -8,21 +8,43 @@ export const TEXT = {
     home: {
       tab: "Home",
       married: (date) => `Married on ${date}`,
-      welcome:
-        "Welcome! This is the place for photos and messages from everyone who celebrates with Simonè and Adriaan.",
-      thanks:
-        "Thank you for celebrating with Simonè and Adriaan. These are the memories you made together.",
+      welcomeBefore:
+        "Two families, one love and a day to thank God for. Walk with us as Simonè and Adriaan begin their life together.",
+      welcomeAfter:
+        "Two families, one love and a day we will always thank God for. Come and remember it with Simonè and Adriaan.",
+      loveVerse: {
+        words:
+          "“Love is patient and is kind … bears all things, believes all things, hopes all things, endures all things. Love never fails.”",
+        source: "1 Corinthians 13:4, 7–8",
+      },
       story: "Their story",
-      days: "The celebrations",
+      celebrations: {
+        wedding: {
+          titleBefore: "The big day is almost here",
+          titleAfter: "Let's remember the big day",
+          before:
+            "Soon they say “I do”. Afterwards, this is where we will find it all again: the vows, the laughter, the happy tears and the dancing.",
+          after:
+            "The vows, the laughter, the happy tears and the dancing. Come and see the day again through the eyes of the people who love them.",
+        },
+        "kitchen-tea": {
+          titleBefore: "The kitchen tea and bachelors are coming",
+          titleAfter: "Let's relive the kitchen tea and bachelors",
+          before: "Good friends, good advice and plenty of laughs before the big day.",
+          after:
+            "The games, the good advice and the stories we probably should not repeat. Come and laugh about it all over again.",
+        },
+      },
+      moments: "Favourite moments",
+      blessingTitle: "Our prayer for them",
+      prayer:
+        "Lord, thank You for Simonè and Adriaan, and for the love You placed in their hearts. Be the centre of their marriage. Fill their home with joy, patience and grace, and keep them close to You and to each other all their days. Amen.",
+      blessingVerse: {
+        words:
+          "“The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee: the LORD lift up his countenance upon thee, and give thee peace.”",
+        source: "Numbers 6:24–26",
+      },
       seePhotos: "See the photos",
-    },
-    messages: {
-      title: "Messages for Simonè & Adriaan",
-      yours: "Your message",
-      send: "Send message",
-      sent: "Thank you! Your message has been added.",
-      failed: "Your message was not sent. Check your signal and try again.",
-      loadFailed: "Could not load the messages.",
     },
     editor: {
       open: "Edit home screen",
@@ -44,10 +66,14 @@ export const TEXT = {
           hint: "The big photo at the top. Up to 5; more than one will fade into each other. Choose photos with their faces near the middle, because phones cut off the sides and computers cut off the top and bottom.",
         },
         story: { title: "Their story", hint: "Up to 8 photos, each with a short line of text." },
-        "card-wedding": { title: "Wedding card", hint: "The photo on the link to the wedding." },
+        moments: {
+          title: "Favourite moments",
+          hint: "Up to 12 photos, shown together as a collage.",
+        },
+        "card-wedding": { title: "Wedding photo", hint: "The big photo next to the wedding." },
         "card-kitchen-tea": {
-          title: "Kitchen Tea / Bachelors card",
-          hint: "The photo on the link to the kitchen tea and bachelors.",
+          title: "Kitchen Tea / Bachelors photo",
+          hint: "The big photo next to the kitchen tea and bachelors.",
         },
       },
     },
@@ -55,14 +81,12 @@ export const TEXT = {
       wedding: {
         tab: "Wedding",
         title: "The Wedding",
-        date: "18 December 2026",
         welcome:
           "There is no official photographer, so your photos tell the story of the day. Please share them here.",
       },
       "kitchen-tea": {
         tab: "Kitchen Tea / Bachelors",
         title: "Kitchen Tea & Bachelors",
-        date: "13 December 2026",
         welcome: "Were you there? Share your photos so that this day is remembered too.",
       },
     },
@@ -137,21 +161,43 @@ export const TEXT = {
     home: {
       tab: "Tuis",
       married: (date) => `Getroud op ${date}`,
-      welcome:
-        "Welkom! Hier is die plek vir foto's en boodskappe van almal wat saam met Simonè en Adriaan feesvier.",
-      thanks:
-        "Dankie dat julle saam met Simonè en Adriaan feesgevier het. Hier is die herinneringe wat julle saam gemaak het.",
+      welcomeBefore:
+        "Twee families, een liefde en 'n dag om God voor te dank. Stap saam met ons terwyl Simonè en Adriaan hul lewe saam begin.",
+      welcomeAfter:
+        "Twee families, een liefde en 'n dag waarvoor ons God altyd sal dank. Kom onthou dit saam met Simonè en Adriaan.",
+      loveVerse: {
+        words:
+          "“Die liefde is lankmoedig en vriendelik … Dit bedek alles, glo alles, hoop alles, verdra alles. Die liefde vergaan nimmermeer.”",
+        source: "1 Korintiërs 13:4, 7–8",
+      },
       story: "Hul storie",
-      days: "Die vierings",
+      celebrations: {
+        wedding: {
+          titleBefore: "Die groot dag is amper hier",
+          titleAfter: "Kom ons onthou die groot dag",
+          before:
+            "Binnekort sê hulle “ja”. Daarna sal ons alles weer hier kry: die beloftes, die gelag, die trane van blydskap en die dans.",
+          after:
+            "Die beloftes, die gelag, die trane van blydskap en die dans. Kom kyk weer na die dag deur die oë van die mense wat vir hulle lief is.",
+        },
+        "kitchen-tea": {
+          titleBefore: "Die kombuistee en bachelors kom nader",
+          titleAfter: "Kom ons herleef die kombuistee en bachelors",
+          before: "Goeie vriende, goeie raad en baie gelag voor die groot dag.",
+          after:
+            "Die speletjies, die goeie raad en die stories wat ons seker nie moet oorvertel nie. Kom lag weer van voor af daaroor.",
+        },
+      },
+      moments: "Gunsteling-oomblikke",
+      blessingTitle: "Ons gebed vir hulle",
+      prayer:
+        "Here, dankie vir Simonè en Adriaan, en vir die liefde wat U in hul harte geplaas het. Wees die middelpunt van hul huwelik. Vul hul huis met vreugde, geduld en genade, en hou hulle al hul dae naby aan U en aan mekaar. Amen.",
+      blessingVerse: {
+        words:
+          "“Die HERE sal jou seën en jou behoed; die HERE sal sy aangesig oor jou laat skyn en jou genadig wees; die HERE sal sy aangesig oor jou verhef en aan jou vrede gee.”",
+        source: "Numeri 6:24–26",
+      },
       seePhotos: "Sien die foto's",
-    },
-    messages: {
-      title: "Boodskappe vir Simonè & Adriaan",
-      yours: "Jou boodskap",
-      send: "Stuur boodskap",
-      sent: "Dankie! Jou boodskap is bygevoeg.",
-      failed: "Jou boodskap is nie gestuur nie. Kyk of jy sein het en probeer weer.",
-      loadFailed: "Kon nie die boodskappe laai nie.",
     },
     editor: {
       open: "Verander tuisblad",
@@ -173,10 +219,14 @@ export const TEXT = {
           hint: "Die groot foto heel bo. Tot 5; meer as een sal in mekaar vervaag. Kies foto's met hul gesigte naby die middel, want fone sny die kante af en rekenaars die bokant en onderkant.",
         },
         story: { title: "Hul storie", hint: "Tot 8 foto's, elk met 'n kort sinnetjie." },
-        "card-wedding": { title: "Troue-kaart", hint: "Die foto op die skakel na die troue." },
+        moments: {
+          title: "Gunsteling-oomblikke",
+          hint: "Tot 12 foto's, saam gewys as 'n collage.",
+        },
+        "card-wedding": { title: "Troue-foto", hint: "Die groot foto langs die troue." },
         "card-kitchen-tea": {
-          title: "Kombuistee / Bachelors-kaart",
-          hint: "Die foto op die skakel na die kombuistee en bachelors.",
+          title: "Kombuistee / Bachelors-foto",
+          hint: "Die groot foto langs die kombuistee en bachelors.",
         },
       },
     },
@@ -184,14 +234,12 @@ export const TEXT = {
       wedding: {
         tab: "Troue",
         title: "Die Troue",
-        date: "18 Desember 2026",
         welcome:
           "Daar is nie 'n amptelike fotograaf nie, so julle foto's vertel die storie van die dag. Deel dit asseblief hier.",
       },
       "kitchen-tea": {
         tab: "Kombuistee / Bachelors",
         title: "Kombuistee & Bachelors",
-        date: "13 Desember 2026",
         welcome: "Was jy daar? Deel jou foto's sodat hierdie dag ook onthou word.",
       },
     },

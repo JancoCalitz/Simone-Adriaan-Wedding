@@ -8,6 +8,7 @@ import { preparePhoto } from "./preparePhoto.js";
 const SLOTS = [
   { id: "cover", limit: 5 },
   { id: "story", limit: 8 },
+  { id: "moments", limit: 12 },
   { id: "card-wedding", limit: 1 },
   { id: "card-kitchen-tea", limit: 1 },
 ];

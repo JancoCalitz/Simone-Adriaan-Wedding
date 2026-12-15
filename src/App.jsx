@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AdminContext, AdminControl } from "./Admin.jsx";
 import { EVENTS, SITE_NAME } from "./config.js";
-import { daysUntil } from "./dates.js";
+import { daysUntil, formatDate } from "./dates.js";
 import Gallery from "./Gallery.jsx";
 import Home from "./Home.jsx";
 import { LANGUAGES, TEXT, TextContext, useText } from "./i18n.js";
@@ -28,13 +28,13 @@ function initialLanguage() {
 
 function EventPage({ event }) {
   const text = useText();
-  const { title, date, welcome } = text.events[event.id];
+  const { title, welcome } = text.events[event.id];
   const days = daysUntil(event.date);
   return (
     <main>
       <div className="hero">
         <h1>{title}</h1>
-        <p className="date">{date}</p>
+        <p className="date">{formatDate(event.date, text.language)}</p>
         {days > 0 && <p className="countdown">{text.countdown(days)}</p>}
         {days === 0 && <p className="countdown">{text.today}</p>}
         <p>{welcome}</p>

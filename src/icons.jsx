@@ -15,6 +15,22 @@ function Icon({ children }) {
   );
 }
 
+export const RingsIcon = () => (
+  <svg
+    className="rings"
+    viewBox="0 0 64 48"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    aria-hidden="true"
+  >
+    <circle cx="24" cy="32" r="13" />
+    <circle cx="40" cy="32" r="13" />
+    <path d="M32 2v14M27.5 6.5h9" />
+  </svg>
+);
+
 export const RefreshIcon = () => (
   <Icon>
     <path d="M20 11a8 8 0 1 0-2.3 6.7" />
