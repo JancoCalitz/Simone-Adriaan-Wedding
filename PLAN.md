@@ -19,7 +19,7 @@ Goals:
 Site name: **Simonè & Adriaan Wedding** (set in `src/config.js`).
 
 The site covers two events, each with its own tab and its own photos:
-- **Wedding**: 18 December 2026
+- **Wedding**: 19 December 2026
 - **Kitchen Tea / Bachelors**: 13 December 2026 (one shared tab)
 
 ## 2. Decisions already made
@@ -63,7 +63,7 @@ Setup progress (see section 4):
 - [x] Phase 1 code: site, upload, gallery, both tabs, both languages
 - [x] Site published at `https://jancocalitz.github.io/Simone-Adriaan-Wedding/` (every push to `main` republishes it)
 - [x] Full-screen photos (swipe, arrows), single and multiple download, admin remove/restore/delete
-- [x] Personal home screen (admin-picked photos, verses, a prayer, both celebrations), printable table cards
+- [x] Personal home screen (main photo, 4 looping photo blocks, a verse, both celebrations), printable table cards
 - [x] Installable as an app on phones and computers (web app manifest; works online only)
 - [ ] Home screen photos and story words added by the owner
 - [x] Uploading, admin and deleting tested by the owner on a phone
@@ -167,9 +167,11 @@ table. Its `messages` table is removed again by `0003_drop_messages.sql`.
 
 ## 8. Pages / screens
 
-1. **Home / story**: cover photos with names, date and countdown ("Married on..." afterwards), their
-   story, a section to relive each celebration (with the newest guest photos), a collage of favourite
-   moments, Bible verses and a prayer. All the words are in `src/i18n.js`. The admin picks the photos on the site itself,
+1. **Home / story**: one main photo with names, date and countdown ("Married on..." afterwards), a verse,
+   their story, a section for each celebration and a thank you to the guests. Four rounded photo blocks sit
+   next to the words: two loop through the kitchen tea photos and two through the wedding photos, in random
+   order. Until an event has photos, its blocks show general photos of the couple. All the words are in
+   `src/i18n.js`. The admin picks the photos on the site itself,
    so private photos never go into the public repo.
 2. **Upload** (opened by the QR code): enter name, choose photos, see progress, retry failures,
    a clear "you can also upload later from home" message.
@@ -187,7 +189,7 @@ table. Its `messages` table is removed again by `0003_drop_messages.sql`.
 **Phase 1: Core.** Vite + React scaffold, home page, upload page with client-side compression and
 EXIF reading, Worker upload endpoint, photos list endpoint, basic gallery. Test with real phone photos.
 
-Because the wedding is on 18 December 2026, publishing to GitHub Pages and QR codes (`npm run qr`) were
+Because the wedding is on 19 December 2026, publishing to GitHub Pages and QR codes (`npm run qr`) were
 moved here from Phase 3. The order before the day is: publish, test on real phones, print the QR codes.
 
 **Phase 2: Timeline.** Schedule config, moment assignment, timeline layout, filters, admin move.
