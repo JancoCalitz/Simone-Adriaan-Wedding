@@ -1,0 +1,11 @@
+# Dependencies and build output
+node_modules
+dist
+
+# Secrets and local environment
+.dev.vars*
+.env*
+*.key
+
+# Wrangler local state
+.wrangler
