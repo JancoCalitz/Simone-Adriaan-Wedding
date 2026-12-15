@@ -9,6 +9,8 @@ const MAX_THUMB_BYTES = 512 * 1024;
 const MAX_REQUEST_BYTES = MAX_PHOTO_BYTES + MAX_THUMB_BYTES + 16 * 1024;
 const MAX_NAME_LENGTH = 60;
 const PAGE_SIZE = 40;
+const MAX_ADMIN_BATCH = 50;
+const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const UUID_PATTERN = new RegExp(`^${UUID}$`);
@@ -33,7 +35,7 @@ function preflight() {
     status: 204,
     headers: {
       "Access-Control-Allow-Methods": "GET, POST",
-      "Access-Control-Allow-Headers": "X-Upload-Code",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Upload-Code",
       "Access-Control-Max-Age": "86400",
     },
   });
@@ -59,6 +61,88 @@ async function requireUploadCode(request, env) {
   if (!(await codesMatch(given, encodeURIComponent(env.UPLOAD_CODE)))) {
     throw new HttpError(401, "bad_upload_code");
   }
+}
+
+// A login token is "<expiry>.<signature>". It is signed with ADMIN_CODE
+// itself, so changing the code ends every session.
+async function signSession(expires, env) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(env.ADMIN_CODE),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(String(expires)));
+  return `${expires}.${new Uint8Array(signature).toHex()}`;
+}
+
+function requireAdminConfigured(env) {
+  if (!env.ADMIN_CODE) throw new HttpError(503, "admin_not_configured");
+}
+
+async function readJson(request) {
+  try {
+    return (await request.json()) ?? {};
+  } catch {
+    throw new HttpError(400, "bad_json");
+  }
+}
+
+async function login(request, env) {
+  requireAdminConfigured(env);
+  const visitor = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const { success } = await env.LOGIN_LIMIT.limit({ key: visitor });
+  if (!success) throw new HttpError(429, "too_many_attempts");
+
+  const { code } = await readJson(request);
+  if (!(await codesMatch(String(code), env.ADMIN_CODE))) throw new HttpError(401, "bad_admin_code");
+  return json({ token: await signSession(Date.now() + ADMIN_SESSION_MS, env) });
+}
+
+async function requireAdmin(request, env) {
+  requireAdminConfigured(env);
+  const token = request.headers.get("Authorization")?.replace(/^Bearer /, "") ?? "";
+  const expires = Number(token.split(".")[0]);
+  if (!(expires > Date.now()) || !(await codesMatch(token, await signSession(expires, env)))) {
+    throw new HttpError(401, "login_required");
+  }
+}
+
+async function changePhotos(request, env) {
+  await requireAdmin(request, env);
+  const { action, ids } = await readJson(request);
+  const validIds =
+    Array.isArray(ids) &&
+    ids.length > 0 &&
+    ids.length <= MAX_ADMIN_BATCH &&
+    ids.every((id) => typeof id === "string" && UUID_PATTERN.test(id));
+  if (!validIds) throw new HttpError(400, "bad_ids");
+  const marks = ids.map(() => "?").join(", ");
+
+  if (action === "remove" || action === "restore") {
+    await env.DB.prepare(`UPDATE photos SET hidden = ? WHERE id IN (${marks})`)
+      .bind(action === "remove" ? 1 : 0, ...ids)
+      .run();
+  } else if (action === "delete") {
+    // Only photos that were removed first can be deleted for good.
+    const { results } = await env.DB.prepare(
+      `SELECT id, object_key, thumb_key FROM photos WHERE hidden = 1 AND id IN (${marks})`,
+    )
+      .bind(...ids)
+      .all();
+    if (results.length) {
+      // Files go first: if this fails halfway, the rows are still there to try again.
+      await env.PHOTOS.delete(results.flatMap((row) => [row.object_key, row.thumb_key]));
+      await env.DB.batch(
+        results.map((row) => env.DB.prepare("DELETE FROM photos WHERE id = ?").bind(row.id)),
+      );
+    }
+  } else {
+    throw new HttpError(400, "bad_action");
+  }
+  return json({ ok: true });
 }
 
 async function readJpeg(value, maxBytes) {
@@ -136,9 +220,12 @@ async function upload(request, env) {
   return json({ id }, 201);
 }
 
-async function listPhotos(url, env) {
+async function listPhotos(request, url, env) {
   const event = url.searchParams.get("event");
   if (!EVENTS.has(event)) throw new HttpError(400, "bad_event");
+
+  const removed = url.searchParams.get("removed") === "1";
+  if (removed) await requireAdmin(request, env);
 
   // The cursor is "<taken_at>_<id>" of the last photo on the previous page.
   const cursor = url.searchParams.get("cursor");
@@ -147,10 +234,10 @@ async function listPhotos(url, env) {
 
   const { results } = await env.DB.prepare(
     `SELECT id, guest_name, taken_at, width, height, object_key, thumb_key FROM photos
-     WHERE event = ? AND hidden = 0 ${cursor ? "AND (taken_at, id) < (?, ?)" : ""}
+     WHERE event = ? AND hidden = ? ${cursor ? "AND (taken_at, id) < (?, ?)" : ""}
      ORDER BY taken_at DESC, id DESC LIMIT ?`,
   )
-    .bind(event, ...(cursor ? [cursorTime, cursorId] : []), PAGE_SIZE + 1)
+    .bind(event, removed ? 1 : 0, ...(cursor ? [cursorTime, cursorId] : []), PAGE_SIZE + 1)
     .all();
 
   const photos = results.slice(0, PAGE_SIZE);
@@ -198,9 +285,13 @@ async function route(request, env) {
   const url = new URL(request.url);
   const path = url.pathname;
   if (request.method === "OPTIONS") return preflight();
-  if (request.method === "POST" && path === "/api/upload") return upload(request, env);
+  if (request.method === "POST") {
+    if (path === "/api/upload") return upload(request, env);
+    if (path === "/api/admin/login") return login(request, env);
+    if (path === "/api/admin/photos") return changePhotos(request, env);
+  }
   if (request.method === "GET") {
-    if (path === "/api/photos") return listPhotos(url, env);
+    if (path === "/api/photos") return listPhotos(request, url, env);
     if (path === "/api/health") return health(env);
     const key = path.match(IMAGE_PATH)?.[1];
     if (key) return image(key, env);
