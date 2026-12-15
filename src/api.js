@@ -84,6 +84,11 @@ export function uploadHomePhoto({ id, slot, prepared, token }) {
   return postPhoto("/api/admin/home/photo", prepared, { id, slot }, bearer(token));
 }
 
+// For the rotating photo blocks on the home page
+export function uploadRotatingPhoto({ id, prepared, token }) {
+  return postPhoto("/api/admin/rotating", prepared, { id }, bearer(token));
+}
+
 // { action: "order", ids }, { action: "delete", id } or { action: "caption", id, caption_en, caption_af }
 export function changeHome(change, token) {
   return postJson("/api/admin/home", change, bearer(token));

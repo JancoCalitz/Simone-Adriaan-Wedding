@@ -22,7 +22,7 @@ const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const UUID_PATTERN = new RegExp(`^${UUID}$`);
 const IMAGE_PATH = new RegExp(`^/api/img/((?:photos|thumbs|home|home-thumbs)/${UUID}\\.jpg)$`);
 
-// The owner adds these photos by hand in the Cloudflare dashboard, so they can have any name.
+// The admin adds these on the upload page, or by hand in the Cloudflare dashboard with any name.
 const ROTATING_FOLDER = "rotating/";
 const ROTATING_PATH = /^\/api\/img\/rotating\/([^/]+)$/;
 const IMAGE_TYPES = new Map([
@@ -337,6 +337,19 @@ async function addHomePhoto(request, env) {
   return json({ id }, 201);
 }
 
+// The folder itself is the list, so these photos have no row in the database.
+async function addRotatingPhoto(request, env) {
+  await requireAdmin(request, env);
+  const form = await readPhotoForm(request);
+  const id = form.get("id");
+  requireId(id);
+  const photo = await readJpeg(form.get("photo"), MAX_PHOTO_BYTES);
+  await env.PHOTOS.put(`${ROTATING_FOLDER}${id}.jpg`, photo, {
+    httpMetadata: { contentType: "image/jpeg" },
+  });
+  return json({ id }, 201);
+}
+
 async function changeHomePhotos(request, env) {
   await requireAdmin(request, env);
   const body = await readJson(request);
@@ -422,6 +435,7 @@ async function route(request, env) {
     if (path === "/api/admin/login") return login(request, env);
     if (path === "/api/admin/photos") return changePhotos(request, env);
     if (path === "/api/admin/home/photo") return addHomePhoto(request, env);
+    if (path === "/api/admin/rotating") return addRotatingPhoto(request, env);
     if (path === "/api/admin/home") return changeHomePhotos(request, env);
   }
   if (request.method === "GET") {

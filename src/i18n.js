@@ -120,6 +120,8 @@ export const TEXT = {
     savePhotos: "Save now",
     downloadFailed: "Failed. Try again",
     admin: {
+      homePhotos: "Home page (rotating photos)",
+      logInAgain: "Please log in as admin again at the bottom of the page.",
       open: "Admin",
       title: "Admin login",
       code: "Admin code",
@@ -293,6 +295,8 @@ export const TEXT = {
     savePhotos: "Stoor nou",
     downloadFailed: "Het misluk. Probeer weer",
     admin: {
+      homePhotos: "Tuisblad (wisselende foto's)",
+      logInAgain: "Meld asseblief weer onder aan die bladsy as admin aan.",
       open: "Admin",
       title: "Admin-aanmelding",
       code: "Admin-kode",

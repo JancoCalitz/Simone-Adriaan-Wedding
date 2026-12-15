@@ -3,13 +3,13 @@ import { useText } from "./i18n.js";
 
 const SECONDS_BEFORE_PHOTOS = 4;
 
-// Shown once every photo is uploaded; goes to that day's photos by itself.
-export default function UploadDone({ count, event, onAddMore }) {
+// Shown once every photo is uploaded; goes to the page with the photos by itself.
+export default function UploadDone({ count, page, onAddMore }) {
   const text = useText();
   const dialog = useRef(null);
 
   // replace: the back button should not return to a finished upload.
-  const showPhotos = () => window.location.replace(`#/${event}`);
+  const showPhotos = () => window.location.replace(`#/${page}`);
 
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal();
