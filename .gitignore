@@ -9,3 +9,6 @@ dist
 
 # Wrangler local state
 .wrangler
+
+# QR images contain the upload code
+qr-codes
