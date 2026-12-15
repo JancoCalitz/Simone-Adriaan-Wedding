@@ -212,7 +212,7 @@ site to "memory mode" with a thank-you. Consider turning uploads off.
 ## 10. Design direction (to confirm with the owner)
 
 - Warm, personal, photo-first. Avoid generic template look.
-- Style and colours: **TBD** (ask the owner what Simone and Adriaan like).
+- Style and colours: grass green and sky blue from the wedding palette, headings in Playfair Display (top of `src/styles.css`).
 - Mobile first: most guests will be on phones. Large tap targets, simple one-handed upload.
 - Accessible: good contrast, alt text from the time taken, works without heavy JavaScript on the home page.
 - Languages: English and Afrikaans (text is in `src/i18n.js`).
@@ -220,7 +220,6 @@ site to "memory mode" with a thank-you. Consider turning uploads off.
 ## 11. Open questions for the owner
 
 - Real schedule times for the timeline? (Not known yet; needed for Phase 2.)
-- Style, colours, any inspiration? (Owner will decide later.)
 - Should the site stay up permanently, or for a set time after the wedding?
 
 ## 12. Safety rules for Claude Code
