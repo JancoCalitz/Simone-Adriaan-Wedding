@@ -79,10 +79,6 @@ export const TEXT = {
           title: "Main photo",
           hint: "The big photo at the top of the home page. Choose one with their faces near the middle, because phones cut off the sides and computers cut off the top and bottom.",
         },
-        couple: {
-          title: "Rotating photos",
-          hint: "Up to 30 photos. They rotate in the four photo blocks on the home page and do not appear under the wedding or kitchen tea. If there are none here, the blocks show guests' photos.",
-        },
         story: { title: "Their story", hint: "Up to 8 photos, each with a short line of text." },
       },
     },
@@ -255,10 +251,6 @@ export const TEXT = {
         cover: {
           title: "Hooffoto",
           hint: "Die groot foto heel bo op die tuisblad. Kies een met hul gesigte naby die middel, want fone sny die kante af en rekenaars die bokant en onderkant.",
-        },
-        couple: {
-          title: "Wisselende foto's",
-          hint: "Tot 30 foto's. Hulle wissel in die vier fotoblokke op die tuisblad en verskyn nie onder die troue of kombuistee nie. As hier geen foto's is nie, wys die blokke gaste se foto's.",
         },
         story: { title: "Hul storie", hint: "Tot 8 foto's, elk met 'n kort sinnetjie." },
       },

@@ -13,7 +13,6 @@ const PAGE_SIZE = 40;
 // Places on the home screen, and how many photos each one takes
 const HOME_SLOTS = new Map([
   ["cover", 1],
-  ["couple", 30],
   ["story", 8],
 ]);
 const MAX_ADMIN_BATCH = 50;
@@ -22,6 +21,17 @@ const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const UUID_PATTERN = new RegExp(`^${UUID}$`);
 const IMAGE_PATH = new RegExp(`^/api/img/((?:photos|thumbs|home|home-thumbs)/${UUID}\\.jpg)$`);
+
+// The owner adds these photos by hand in the Cloudflare dashboard, so they can have any name.
+const ROTATING_FOLDER = "rotating/";
+const ROTATING_PATH = /^\/api\/img\/rotating\/([^/]+)$/;
+const IMAGE_TYPES = new Map([
+  ["jpg", "image/jpeg"],
+  ["jpeg", "image/jpeg"],
+  ["png", "image/png"],
+  ["webp", "image/webp"],
+]);
+const imageType = (key) => IMAGE_TYPES.get(key.split(".").pop().toLowerCase());
 
 class HttpError extends Error {
   constructor(status, code) {
@@ -279,12 +289,26 @@ async function listPhotos(request, url, env) {
   return json({ photos, cursor: nextCursor(results) });
 }
 
+// The version in the address makes browsers fetch a photo again after it is replaced.
+async function listRotatingPhotos(env) {
+  const { objects } = await env.PHOTOS.list({ prefix: ROTATING_FOLDER });
+  return objects
+    .filter(({ key }) => imageType(key))
+    .map(({ key, etag }) => {
+      const name = encodeURIComponent(key.slice(ROTATING_FOLDER.length));
+      return `${ROTATING_FOLDER}${name}?v=${etag}`;
+    });
+}
+
 async function listHomePhotos(env) {
-  const { results } = await env.DB.prepare(
-    `SELECT id, slot, object_key, thumb_key, caption_en, caption_af FROM home_photos
-     ORDER BY slot, position, id`,
-  ).all();
-  return json({ photos: results });
+  const [{ results }, rotating] = await Promise.all([
+    env.DB.prepare(
+      `SELECT id, slot, object_key, thumb_key, caption_en, caption_af FROM home_photos
+       ORDER BY slot, position, id`,
+    ).all(),
+    listRotatingPhotos(env),
+  ]);
+  return json({ photos: results, rotating });
 }
 
 async function addHomePhoto(request, env) {
@@ -345,12 +369,23 @@ async function changeHomePhotos(request, env) {
   return json({ ok: true });
 }
 
+function rotatingKey(path) {
+  const name = path.match(ROTATING_PATH)?.[1];
+  if (!name) return null;
+  try {
+    const key = ROTATING_FOLDER + decodeURIComponent(name);
+    return imageType(key) ? key : null;
+  } catch {
+    return null; // not a valid address
+  }
+}
+
 async function image(key, env) {
   const object = await env.PHOTOS.get(key);
   if (!object) throw new HttpError(404, "not_found");
   return new Response(object.body, {
     headers: {
-      "Content-Type": "image/jpeg",
+      "Content-Type": imageType(key),
       "Cache-Control": "public, max-age=31536000, immutable",
       "X-Content-Type-Options": "nosniff",
       ETag: object.httpEtag,
@@ -393,7 +428,7 @@ async function route(request, env) {
     if (path === "/api/photos") return listPhotos(request, url, env);
     if (path === "/api/home") return listHomePhotos(env);
     if (path === "/api/health") return health(env);
-    const key = path.match(IMAGE_PATH)?.[1];
+    const key = path.match(IMAGE_PATH)?.[1] ?? rotatingKey(path);
     if (key) return image(key, env);
   }
   throw new HttpError(404, "not_found");

@@ -19,6 +19,7 @@ async function isLoaded(url) {
 // start (0 to 1) says how far into the list a block begins, so they differ.
 export default function PhotoBlock({ photos, start = 0 }) {
   const [position, setPosition] = useState(() => Math.floor(photos.length * start));
+  const [skipped, setSkipped] = useState(0);
   const [previous, setPrevious] = useState(null);
   const current = photos[position % photos.length];
 
@@ -29,18 +30,27 @@ export default function PhotoBlock({ photos, start = 0 }) {
     // Slightly different times, so the blocks do not all change at once.
     const seconds = SECONDS_PER_PHOTO + start * 3;
     const timer = setTimeout(async () => {
+      if (document.hidden) {
+        setPosition(position + photos.length); // the same photo, with a new timer
+        return;
+      }
       // Wait for the next photo, so a slow signal never shows an empty block.
-      const next = photos[(position + 1) % photos.length];
-      const ready = !document.hidden && (await isLoaded(imageUrl(next.thumb_key)));
+      const step = 1 + skipped;
+      const ready = await isLoaded(imageUrl(photos[(position + step) % photos.length].thumb_key));
       if (!active) return;
-      if (ready) setPrevious(current);
-      setPosition(ready ? position + 1 : position + photos.length); // otherwise stay and try again
+      if (ready) {
+        setPrevious(current);
+        setPosition(position + step);
+        setSkipped(0);
+      } else {
+        setSkipped(step); // a photo that cannot be shown must not stop the others
+      }
     }, seconds * 1000);
     return () => {
       active = false;
       clearTimeout(timer);
     };
-  }, [photos, position, start, current]);
+  }, [photos, position, skipped, start, current]);
 
   return (
     <div className="photo-block">

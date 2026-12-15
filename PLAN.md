@@ -170,7 +170,8 @@ table. Its `messages` table is removed again by `0003_drop_messages.sql`.
 1. **Home / story**: one main photo with names, date and countdown ("Married on..." afterwards), five Bible
    passages that change every 30 seconds (with dots and swiping),
    their story, a section for each celebration and a thank you to the guests. Four rounded photo blocks sit
-   next to the words and rotate through the admin's own photos (up to 30), in random order. Without any, two
+   next to the words and rotate, in random order, through the photos in the R2 folder `rotating/`. The owner
+   adds those by hand in the Cloudflare dashboard (JPG, PNG or WebP). While that folder is empty, two blocks
    show the kitchen tea photos and two the wedding photos that guests added. All the words are in
    `src/i18n.js`. The admin picks the photos on the site itself,
    so private photos never go into the public repo.

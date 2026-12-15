@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAdmin } from "./Admin.jsx";
 import { fetchHome, fetchPhotos, imageUrl } from "./api.js";
 import { EVENTS } from "./config.js";
@@ -110,6 +110,7 @@ export default function Home() {
   const text = useText();
   const { token } = useAdmin();
   const [photos, setPhotos] = useState([]);
+  const [rotating, setRotating] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [editing, setEditing] = useState(false);
   const weddingPhotos = useGuestPhotos(WEDDING.id);
@@ -117,7 +118,9 @@ export default function Home() {
 
   // Without its photos the page still works, so a failed load needs no message.
   const reload = useCallback(async () => {
-    setPhotos((await fetchHome()).photos);
+    const home = await fetchHome();
+    setPhotos(home.photos);
+    setRotating(shuffle((home.rotating ?? []).map((key) => ({ id: key, thumb_key: key }))));
   }, []);
   useEffect(() => {
     reload()
@@ -125,10 +128,10 @@ export default function Home() {
       .finally(() => setLoaded(true));
   }, [reload]);
 
-  // The admin's own photos fill all the blocks. Without any, each block shows the guests'
-  // photos of its event. Waiting for "loaded" stops guest photos from flashing up first.
-  const couple = useMemo(() => shuffle(photos.filter(({ slot }) => slot === "couple")), [photos]);
-  const blockPhotos = (guestPhotos) => (couple.length || !loaded ? couple : guestPhotos);
+  // The photos in the R2 folder "rotating" fill all the blocks. Without any, each block
+  // shows the guests' photos of its event. Waiting for "loaded" stops those from flashing
+  // up first.
+  const blockPhotos = (guestPhotos) => (rotating.length || !loaded ? rotating : guestPhotos);
   const weddingBlock = blockPhotos(weddingPhotos);
   const kitchenTeaBlock = blockPhotos(kitchenTeaPhotos);
   const story = photos.filter(({ slot }) => slot === "story");
