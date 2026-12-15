@@ -1,0 +1,18 @@
+{
+  "name": "wedding-api",
+  "main": "src/index.js",
+  "account_id": "ea631a2aa4d5e442993b045c327a680d",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "r2_buckets": [
+    { "binding": "PHOTOS", "bucket_name": "simone-adriaan-photos" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wedding-db",
+      "database_id": "9ea9a03d-00ef-4af8-bc6d-c0ee379bce18"
+    }
+  ]
+}
