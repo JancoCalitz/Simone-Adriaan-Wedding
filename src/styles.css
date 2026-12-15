@@ -255,6 +255,11 @@ button,
   text-align: center;
 }
 
+.for-guests {
+  color: var(--muted);
+  text-align: center;
+}
+
 .story figure {
   display: grid;
   gap: 1rem;

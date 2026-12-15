@@ -126,8 +126,9 @@ export default function Home() {
           </button>
         )}
         <p className="welcome">
-          {daysUntil(WEDDING.date) < 0 ? text.home.thanks : text.home.welcome}
+          {daysUntil(WEDDING.date) < 0 ? text.home.welcomeAfter : text.home.welcome}
         </p>
+        <p className="for-guests">{text.home.forGuests}</p>
         {story.length > 0 && <Story photos={story} />}
         <EventCards photos={photos} />
         <Messages />
