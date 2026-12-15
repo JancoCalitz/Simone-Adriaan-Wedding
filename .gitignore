@@ -10,5 +10,5 @@ dist
 # Wrangler local state
 .wrangler
 
-# QR images contain the upload code
+# Made by: npm run qr
 qr-codes

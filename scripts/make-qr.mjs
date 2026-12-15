@@ -1,22 +1,12 @@
 // Makes the QR codes guests scan, and a page of table cards to print. Run with: npm run qr
-// The files contain the upload code, so qr-codes/ is never committed.
 import { mkdir, writeFile } from "node:fs/promises";
-import { createInterface } from "node:readline/promises";
 import QRCode from "qrcode";
 
 const SITE = "https://jancocalitz.github.io/Simone-Adriaan-Wedding/";
 const EVENTS = ["wedding", "kitchen-tea"];
 const CARDS_PER_PAGE = 4;
 
-const prompt = createInterface({ input: process.stdin, output: process.stdout });
-const code = (await prompt.question("Type the same value you used for UPLOAD_CODE: ")).trim();
-prompt.close();
-if (!code) {
-  console.error("No code given, so nothing was made.");
-  process.exit(1);
-}
-
-const uploadLink = (event) => `${SITE}#/upload?${new URLSearchParams({ event, code })}`;
+const uploadLink = (event) => `${SITE}#/upload?${new URLSearchParams({ event })}`;
 
 function cardsPage(qrSvg) {
   const card = `<article>
