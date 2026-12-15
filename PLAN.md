@@ -16,8 +16,11 @@ Goals:
 - Costs (almost) nothing and stays reliable on the day.
 - Lives on after the wedding as a memory page the couple can revisit.
 
-Site name: **TBD** (ideas: "Kiekies", "Ons Dag", "Through Your Eyes"). Use a config value so
-it can be changed in one place.
+Site name: **Simonè & Adriaan Wedding** (set in `src/config.js`).
+
+The site covers two events, each with its own tab and its own photos:
+- **Wedding**: 18 December 2026
+- **Kitchen Tea / Bachelors**: 13 December 2026 (one shared tab)
 
 ## 2. Decisions already made
 
@@ -32,6 +35,10 @@ it can be changed in one place.
 | Photo handling | Compress in the browser before upload; also upload a small thumbnail |
 | Timeline concept | Photos placed by camera timestamp into the day's schedule |
 | Backup plan | After the wedding, download the whole bucket and copy it to the couple's own Drive |
+| Events | Two tabs: Wedding, and Kitchen Tea / Bachelors. Each photo has an `event` value |
+| Who sees photos | Anyone with the link, live |
+| Videos | Not now; possibly later |
+| Languages | English and Afrikaans, with a switch |
 | Rejected | Google Drive as storage, Firebase (needs billing plan), Supabase free (1 GB, pauses) |
 
 Suggested frontend stack: **Vite + React**, built to static files. Set Vite `base` to
@@ -52,7 +59,10 @@ Setup progress (see section 4):
 - [x] D1 database, Worker and bindings (live at `https://wedding-api.calitzjanco.workers.dev`)
 - [ ] Secrets `UPLOAD_CODE` and `ADMIN_CODE`
 - [ ] Spending alert
-- [ ] Everything in the build phases
+- [x] Phase 1 code: site, upload, gallery, both tabs, both languages
+- [ ] GitHub Pages switched on (Settings > Pages > Source: GitHub Actions)
+- [ ] Phase 1 tested with real phone photos
+- [ ] Remaining build phases
 
 ## 4. Remaining setup
 
@@ -125,6 +135,9 @@ CREATE TABLE photos (
 );
 CREATE INDEX idx_photos_taken ON photos(taken_at);
 ```
+Changes after the first version are in `worker/migrations/`. `0001_add_event.sql` adds the `event`
+column (`wedding` or `kitchen-tea`) and an index for it.
+
 (If `thumb_key` is needed after the first deploy, add it with a migration, not by recreating the table.)
 
 ## 7. The day timeline (the special feature)
@@ -159,12 +172,14 @@ CREATE INDEX idx_photos_taken ON photos(taken_at);
 **Phase 1: Core.** Vite + React scaffold, home page, upload page with client-side compression and
 EXIF reading, Worker upload endpoint, photos list endpoint, basic gallery. Test with real phone photos.
 
+Because the wedding is on 18 December 2026, publishing to GitHub Pages and QR codes (`npm run qr`) were
+moved here from Phase 3. The order before the day is: publish, test on real phones, print the QR codes.
+
 **Phase 2: Timeline.** Schedule config, moment assignment, timeline layout, filters, lightbox,
 lazy loading, admin hide/delete/move.
 
 **Phase 3: Polish and safety.** Design pass (section 10), rate limiting, error states, offline/retry
-upload queue, `noindex` meta tag, deploy to GitHub Pages (GitHub Actions or `gh-pages`), QR code
-generation, printable QR/seat-card layout.
+upload queue, printable QR/seat-card layout.
 
 **Phase 4: Extras (only if time).** Missions, voice-note guestbook, live wall, post-wedding story page.
 
@@ -180,16 +195,12 @@ site to "memory mode" with a thank-you. Consider turning uploads off.
 - Style and colours: **TBD** (ask the owner what Simone and Adriaan like).
 - Mobile first: most guests will be on phones. Large tap targets, simple one-handed upload.
 - Accessible: good contrast, alt text from guest name/moment, works without heavy JavaScript on the home page.
-- Languages: possibly English with some Afrikaans touches. Confirm with the owner.
+- Languages: English and Afrikaans (text is in `src/i18n.js`).
 
 ## 11. Open questions for the owner
 
-- Site name?
-- Wedding date, venue, and real schedule times?
-- Style, colours, any inspiration?
-- Language (English, Afrikaans, both)?
-- Do the couple want guests to see everyone's photos live, or only after the wedding?
-- Should videos be allowed, and how long?
+- Real schedule times for the timeline? (Not known yet; needed for Phase 2.)
+- Style, colours, any inspiration? (Owner will decide later.)
 - Should the site stay up permanently, or for a set time after the wedding?
 
 ## 12. Safety rules for Claude Code
