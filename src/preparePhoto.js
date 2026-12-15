@@ -14,9 +14,7 @@ async function readTakenAt(file) {
       pick: ["DateTimeOriginal", "OffsetTimeOriginal"],
       reviveValues: false,
     });
-    const match = exif?.DateTimeOriginal?.match(
-      /^(\d{4}):(\d{2}):(\d{2}) (\d{2}:\d{2}:\d{2})/,
-    );
+    const match = exif?.DateTimeOriginal?.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}:\d{2}:\d{2})/);
     if (match) {
       const [, year, month, day, time] = match;
       const recorded = exif.OffsetTimeOriginal;
@@ -53,14 +51,14 @@ function toJpeg(canvas, quality) {
 }
 
 // Re-encoding also drops the GPS location that phones store inside photos.
-export async function preparePhoto(file) {
+export async function preparePhoto(file, maxEdge = PHOTO_EDGE) {
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();
     image.src = url;
     await image.decode();
 
-    const canvas = draw(image, PHOTO_EDGE);
+    const canvas = draw(image, maxEdge);
     let photo;
     for (const quality of PHOTO_QUALITIES) {
       photo = await toJpeg(canvas, quality);

@@ -4,10 +4,57 @@ export const LANGUAGES = ["en", "af"];
 
 export const TEXT = {
   en: {
+    language: "en",
+    home: {
+      tab: "Home",
+      married: (date) => `Married on ${date}`,
+      welcome:
+        "Welcome! This is the place for photos and messages from everyone who celebrates with Simonè and Adriaan.",
+      thanks:
+        "Thank you for celebrating with Simonè and Adriaan. These are the memories you made together.",
+      story: "Their story",
+      days: "The celebrations",
+      seePhotos: "See the photos",
+    },
+    messages: {
+      title: "Messages for Simonè & Adriaan",
+      yours: "Your message",
+      send: "Send message",
+      sent: "Thank you! Your message has been added.",
+      failed: "Your message was not sent. Check your signal and try again.",
+      loadFailed: "Could not load the messages.",
+    },
+    editor: {
+      open: "Edit home screen",
+      done: "Done",
+      saving: "Saving…",
+      saved: "Saved.",
+      failed: "That did not work. Please try again.",
+      add: "Add photo",
+      remove: "Remove",
+      confirmRemove: "Remove this photo from the home screen?",
+      earlier: "Move earlier",
+      later: "Move later",
+      captionEnglish: "Words in English",
+      captionAfrikaans: "Words in Afrikaans",
+      saveWords: "Save words",
+      slots: {
+        cover: {
+          title: "Cover photos",
+          hint: "The big photo at the top. Up to 5; more than one will fade into each other. Choose photos with their faces near the middle, because phones cut off the sides and computers cut off the top and bottom.",
+        },
+        story: { title: "Their story", hint: "Up to 8 photos, each with a short line of text." },
+        "card-wedding": { title: "Wedding card", hint: "The photo on the link to the wedding." },
+        "card-kitchen-tea": {
+          title: "Kitchen Tea / Bachelors card",
+          hint: "The photo on the link to the kitchen tea and bachelors.",
+        },
+      },
+    },
     events: {
       wedding: {
         tab: "Wedding",
-        title: "Simonè & Adriaan",
+        title: "The Wedding",
         date: "18 December 2026",
         welcome:
           "There is no official photographer, so your photos tell the story of the day. Please share them here.",
@@ -88,10 +135,57 @@ export const TEXT = {
     later: "Weak signal? You can also upload later from home with the same link.",
   },
   af: {
+    language: "af",
+    home: {
+      tab: "Tuis",
+      married: (date) => `Getroud op ${date}`,
+      welcome:
+        "Welkom! Hier is die plek vir foto's en boodskappe van almal wat saam met Simonè en Adriaan feesvier.",
+      thanks:
+        "Dankie dat julle saam met Simonè en Adriaan feesgevier het. Hier is die herinneringe wat julle saam gemaak het.",
+      story: "Hul storie",
+      days: "Die vierings",
+      seePhotos: "Sien die foto's",
+    },
+    messages: {
+      title: "Boodskappe vir Simonè & Adriaan",
+      yours: "Jou boodskap",
+      send: "Stuur boodskap",
+      sent: "Dankie! Jou boodskap is bygevoeg.",
+      failed: "Jou boodskap is nie gestuur nie. Kyk of jy sein het en probeer weer.",
+      loadFailed: "Kon nie die boodskappe laai nie.",
+    },
+    editor: {
+      open: "Verander tuisblad",
+      done: "Klaar",
+      saving: "Stoor tans…",
+      saved: "Gestoor.",
+      failed: "Dit het nie gewerk nie. Probeer asseblief weer.",
+      add: "Voeg foto by",
+      remove: "Verwyder",
+      confirmRemove: "Verwyder hierdie foto van die tuisblad?",
+      earlier: "Skuif vorentoe",
+      later: "Skuif agtertoe",
+      captionEnglish: "Woorde in Engels",
+      captionAfrikaans: "Woorde in Afrikaans",
+      saveWords: "Stoor woorde",
+      slots: {
+        cover: {
+          title: "Voorbladfoto's",
+          hint: "Die groot foto heel bo. Tot 5; meer as een sal in mekaar vervaag. Kies foto's met hul gesigte naby die middel, want fone sny die kante af en rekenaars die bokant en onderkant.",
+        },
+        story: { title: "Hul storie", hint: "Tot 8 foto's, elk met 'n kort sinnetjie." },
+        "card-wedding": { title: "Troue-kaart", hint: "Die foto op die skakel na die troue." },
+        "card-kitchen-tea": {
+          title: "Kombuistee / Bachelors-kaart",
+          hint: "Die foto op die skakel na die kombuistee en bachelors.",
+        },
+      },
+    },
     events: {
       wedding: {
         tab: "Troue",
-        title: "Simonè & Adriaan",
+        title: "Die Troue",
         date: "18 Desember 2026",
         welcome:
           "Daar is nie 'n amptelike fotograaf nie, so julle foto's vertel die storie van die dag. Deel dit asseblief hier.",

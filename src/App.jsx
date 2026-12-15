@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { AdminContext, AdminControl } from "./Admin.jsx";
-import { EVENTS, SITE_NAME, TIME_ZONE } from "./config.js";
+import { EVENTS, SITE_NAME } from "./config.js";
+import { daysUntil } from "./dates.js";
 import Gallery from "./Gallery.jsx";
+import Home from "./Home.jsx";
 import { LANGUAGES, TEXT, TextContext, useText } from "./i18n.js";
 import { load, save } from "./storage.js";
 import Upload from "./Upload.jsx";
 
 // Pages live after the "#" because GitHub Pages only serves one HTML file:
-//   #/wedding   #/kitchen-tea   #/upload?event=wedding&code=...
+//   #/   #/wedding   #/kitchen-tea   #/upload?event=wedding&code=...
 function readRoute() {
   const [path, query] = window.location.hash.replace(/^#\/?/, "").split("?");
   const params = new URLSearchParams(query);
@@ -20,21 +22,15 @@ function readRoute() {
   }
   const isUpload = path === "upload";
   const requested = isUpload ? params.get("event") : path;
-  return {
-    page: isUpload ? "upload" : "event",
-    event: EVENTS.find(({ id }) => id === requested) ?? EVENTS[0],
-  };
+  const event = EVENTS.find(({ id }) => id === requested);
+  if (isUpload) return { page: "upload", event: event ?? EVENTS[0] };
+  return event ? { page: "event", event } : { page: "home" };
 }
 
 function initialLanguage() {
   const saved = load("language");
   if (LANGUAGES.includes(saved)) return saved;
   return navigator.language?.startsWith("af") ? "af" : "en";
-}
-
-function daysUntil(date) {
-  const today = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(new Date());
-  return Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
 }
 
 function EventPage({ event }) {
@@ -92,7 +88,7 @@ export default function App() {
       <AdminContext.Provider value={{ token: adminToken, setToken: changeAdminToken }}>
         <header>
           <div className="top-row">
-            <a className="site-name" href="#/wedding">
+            <a className="site-name" href="#/">
               {SITE_NAME}
             </a>
             <div className="languages">
@@ -112,6 +108,9 @@ export default function App() {
             </div>
           </div>
           <nav>
+            <a href="#/" aria-current={route.page === "home" ? "page" : undefined}>
+              {text.home.tab}
+            </a>
             {EVENTS.map(({ id }) => (
               <a
                 key={id}
@@ -123,11 +122,9 @@ export default function App() {
             ))}
           </nav>
         </header>
-        {route.page === "upload" ? (
-          <Upload key={route.event.id} initialEvent={route.event.id} />
-        ) : (
-          <EventPage event={route.event} />
-        )}
+        {route.page === "home" && <Home />}
+        {route.page === "event" && <EventPage event={route.event} />}
+        {route.page === "upload" && <Upload key={route.event.id} initialEvent={route.event.id} />}
         <footer>
           <AdminControl />
         </footer>

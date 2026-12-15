@@ -57,29 +57,55 @@ export async function changePhotos(action, ids, token) {
   }
 }
 
-export async function uploadPhoto({ id, prepared, guestName, event, code }) {
+async function postPhoto(path, prepared, fields, headers) {
   const form = new FormData();
-  form.set("id", id);
-  form.set("event", event);
-  form.set("guest_name", guestName);
-  form.set("taken_at", prepared.takenAt);
-  form.set("width", prepared.width);
-  form.set("height", prepared.height);
+  for (const [name, value] of Object.entries(fields)) form.set(name, value);
   form.set("photo", prepared.photo, "photo.jpg");
   form.set("thumb", prepared.thumb, "thumb.jpg");
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
   try {
-    const response = await fetch(`${API_URL}/api/upload`, {
-      method: "POST",
-      headers: { "X-Upload-Code": encodeURIComponent(code) },
-      body: form,
-      signal: controller.signal,
-    });
-    if (response.status === 401) throw new BadCodeError();
-    if (!response.ok) throw new Error(`Upload failed: ${response.status}`);
+    await request(path, { method: "POST", headers, body: form, signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
+}
+
+const guestCode = (code) => ({ "X-Upload-Code": encodeURIComponent(code) });
+
+function explainBadCode(error) {
+  throw error.status === 401 ? new BadCodeError() : error;
+}
+
+export function uploadPhoto({ id, prepared, guestName, event, code }) {
+  const { takenAt, width, height } = prepared;
+  const fields = { id, event, guest_name: guestName, taken_at: takenAt, width, height };
+  return postPhoto("/api/upload", prepared, fields, guestCode(code)).catch(explainBadCode);
+}
+
+export async function fetchMessages(cursor) {
+  const query = cursor ? `?${new URLSearchParams({ cursor })}` : "";
+  return (await request(`/api/messages${query}`)).json();
+}
+
+export function sendMessage(message, code) {
+  return postJson("/api/messages", message, guestCode(code)).catch(explainBadCode);
+}
+
+export function changeMessage(change, token) {
+  return postJson("/api/admin/messages", change, bearer(token));
+}
+
+export async function fetchHome() {
+  return (await request("/api/home")).json();
+}
+
+export function uploadHomePhoto({ id, slot, prepared, token }) {
+  return postPhoto("/api/admin/home/photo", prepared, { id, slot }, bearer(token));
+}
+
+// { action: "order", ids }, { action: "delete", id } or { action: "caption", id, caption_en, caption_af }
+export function changeHome(change, token) {
+  return postJson("/api/admin/home", change, bearer(token));
 }
