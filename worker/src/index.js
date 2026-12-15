@@ -293,7 +293,7 @@ async function listPhotos(request, url, env) {
 async function listRotatingPhotos(env) {
   const { objects } = await env.PHOTOS.list({ prefix: ROTATING_FOLDER });
   return objects
-    .filter(({ key }) => imageType(key))
+    .filter(({ key, size }) => size > 0 && imageType(key)) // a failed upload can be empty
     .map(({ key, etag }) => {
       const name = encodeURIComponent(key.slice(ROTATING_FOLDER.length));
       return `${ROTATING_FOLDER}${name}?v=${etag}`;
