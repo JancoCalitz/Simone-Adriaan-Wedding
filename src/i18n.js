@@ -9,11 +9,10 @@ export const TEXT = {
       tab: "Home",
       married: (date) => `Married on ${date}`,
       welcome:
-        "Simonè and Adriaan, this is our gift to you: your celebrations, seen through the eyes of the people who love you.",
-      welcomeAfter:
-        "Simonè and Adriaan, this is our gift to you: your wedding, seen through the eyes of the people who love you. May you come back here often.",
-      forGuests: "Guests, add your photos and leave them a message below.",
-      story: "Your story",
+        "Welcome! This is the place for photos and messages from everyone who celebrates with Simonè and Adriaan.",
+      thanks:
+        "Thank you for celebrating with Simonè and Adriaan. These are the memories you made together.",
+      story: "Their story",
       days: "The celebrations",
       seePhotos: "See the photos",
     },
@@ -141,11 +140,10 @@ export const TEXT = {
       tab: "Tuis",
       married: (date) => `Getroud op ${date}`,
       welcome:
-        "Simonè en Adriaan, hierdie is ons geskenk aan julle: julle vierings, deur die oë van die mense wat vir julle lief is.",
-      welcomeAfter:
-        "Simonè en Adriaan, hierdie is ons geskenk aan julle: julle troue, deur die oë van die mense wat vir julle lief is. Mag julle gereeld hier kom kuier.",
-      forGuests: "Gaste, voeg julle foto's by en los vir hulle 'n boodskap hier onder.",
-      story: "Julle storie",
+        "Welkom! Hier is die plek vir foto's en boodskappe van almal wat saam met Simonè en Adriaan feesvier.",
+      thanks:
+        "Dankie dat julle saam met Simonè en Adriaan feesgevier het. Hier is die herinneringe wat julle saam gemaak het.",
+      story: "Hul storie",
       days: "Die vierings",
       seePhotos: "Sien die foto's",
     },

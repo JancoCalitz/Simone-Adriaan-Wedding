@@ -36,7 +36,6 @@ The site covers two events, each with its own tab and its own photos:
 | Timeline concept | Photos placed by camera timestamp into the day's schedule |
 | Backup plan | After the wedding, download the whole bucket and copy it to the couple's own Drive |
 | Events | Two tabs: Wedding, and Kitchen Tea / Bachelors. Each photo has an `event` value |
-| Surprise | The site is a surprise gift to the couple, so the home screen speaks to them |
 | Who sees photos | Anyone with the link, live |
 | Videos | Not now; possibly later |
 | Languages | English and Afrikaans, with a switch |
