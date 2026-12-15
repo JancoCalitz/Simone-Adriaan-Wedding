@@ -35,15 +35,9 @@ export const TEXT = {
             "The games, the good advice and the stories we probably should not repeat. Come and laugh about it all over again.",
         },
       },
-      moments: "Favourite moments",
-      blessingTitle: "Our prayer for them",
-      prayer:
-        "Lord, thank You for Simonè and Adriaan, and for the love You placed in their hearts. Be the centre of their marriage. Fill their home with joy, patience and grace, and keep them close to You and to each other all their days. Amen.",
-      blessingVerse: {
-        words:
-          "“The LORD bless thee, and keep thee: the LORD make his face shine upon thee, and be gracious unto thee: the LORD lift up his countenance upon thee, and give thee peace.”",
-        source: "Numbers 6:24–26",
-      },
+      thanksTitle: "Thank you",
+      thanks:
+        "Thank you for celebrating these special moments with Simonè and Adriaan. Every photo you share becomes a memory they can keep forever.",
       seePhotos: "See the photos",
     },
     editor: {
@@ -62,19 +56,14 @@ export const TEXT = {
       saveWords: "Save words",
       slots: {
         cover: {
-          title: "Cover photos",
-          hint: "The big photo at the top. Up to 5; more than one will fade into each other. Choose photos with their faces near the middle, because phones cut off the sides and computers cut off the top and bottom.",
+          title: "Main photo",
+          hint: "The big photo at the top of the home page. Choose one with their faces near the middle, because phones cut off the sides and computers cut off the top and bottom.",
+        },
+        couple: {
+          title: "Photos of them",
+          hint: "Up to 12 general photos of the couple. They loop in the photo blocks until guests have added photos of that day.",
         },
         story: { title: "Their story", hint: "Up to 8 photos, each with a short line of text." },
-        moments: {
-          title: "Favourite moments",
-          hint: "Up to 12 photos, shown together as a collage.",
-        },
-        "card-wedding": { title: "Wedding photo", hint: "The big photo next to the wedding." },
-        "card-kitchen-tea": {
-          title: "Kitchen Tea / Bachelors photo",
-          hint: "The big photo next to the kitchen tea and bachelors.",
-        },
       },
     },
     events: {
@@ -197,15 +186,9 @@ export const TEXT = {
             "Die speletjies, die goeie raad en die stories wat ons seker nie moet oorvertel nie. Kom lag weer van voor af daaroor.",
         },
       },
-      moments: "Gunsteling-oomblikke",
-      blessingTitle: "Ons gebed vir hulle",
-      prayer:
-        "Here, dankie vir Simonè en Adriaan, en vir die liefde wat U in hul harte geplaas het. Wees die middelpunt van hul huwelik. Vul hul huis met vreugde, geduld en genade, en hou hulle al hul dae naby aan U en aan mekaar. Amen.",
-      blessingVerse: {
-        words:
-          "“Die HERE sal jou seën en jou behoed; die HERE sal sy aangesig oor jou laat skyn en jou genadig wees; die HERE sal sy aangesig oor jou verhef en aan jou vrede gee.”",
-        source: "Numeri 6:24–26",
-      },
+      thanksTitle: "Dankie",
+      thanks:
+        "Dankie dat julle hierdie spesiale oomblikke saam met Simonè en Adriaan vier. Elke foto wat julle deel, word 'n herinnering wat hulle vir altyd kan bewaar.",
       seePhotos: "Sien die foto's",
     },
     editor: {
@@ -224,19 +207,14 @@ export const TEXT = {
       saveWords: "Stoor woorde",
       slots: {
         cover: {
-          title: "Voorbladfoto's",
-          hint: "Die groot foto heel bo. Tot 5; meer as een sal in mekaar vervaag. Kies foto's met hul gesigte naby die middel, want fone sny die kante af en rekenaars die bokant en onderkant.",
+          title: "Hooffoto",
+          hint: "Die groot foto heel bo op die tuisblad. Kies een met hul gesigte naby die middel, want fone sny die kante af en rekenaars die bokant en onderkant.",
+        },
+        couple: {
+          title: "Foto's van hulle",
+          hint: "Tot 12 algemene foto's van die paartjie. Hulle wissel in die fotoblokke totdat gaste foto's van daardie dag bygevoeg het.",
         },
         story: { title: "Hul storie", hint: "Tot 8 foto's, elk met 'n kort sinnetjie." },
-        moments: {
-          title: "Gunsteling-oomblikke",
-          hint: "Tot 12 foto's, saam gewys as 'n collage.",
-        },
-        "card-wedding": { title: "Troue-foto", hint: "Die groot foto langs die troue." },
-        "card-kitchen-tea": {
-          title: "Kombuistee / Bachelors-foto",
-          hint: "Die groot foto langs die kombuistee en bachelors.",
-        },
       },
     },
     events: {

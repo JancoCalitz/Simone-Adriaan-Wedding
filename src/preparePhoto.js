@@ -5,7 +5,7 @@ import { TIME_ZONE_OFFSET } from "./config.js";
 const PHOTO_EDGE = 3000;
 const PHOTO_QUALITIES = [0.88, 0.78, 0.65];
 const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
-const THUMB_EDGE = 480;
+const THUMB_EDGE = 720; // also used for the photo blocks on the home page
 const THUMB_QUALITY = 0.75;
 
 async function readTakenAt(file) {

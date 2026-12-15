@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAdmin } from "./Admin.jsx";
 import { fetchHome, fetchPhotos, imageUrl } from "./api.js";
 import { EVENTS } from "./config.js";
@@ -6,41 +6,42 @@ import { daysUntil, formatDate } from "./dates.js";
 import HomeEditor from "./HomeEditor.jsx";
 import { useText } from "./i18n.js";
 import { RingsIcon } from "./icons.jsx";
+import PhotoBlock from "./PhotoBlock.jsx";
 
-const COVER_SECONDS = 7;
-const RECENT_PHOTOS = 6;
 const WEDDING = EVENTS.find(({ id }) => id === "wedding");
-const IN_ORDER = [...EVENTS].sort((a, b) => a.date.localeCompare(b.date));
+const KITCHEN_TEA = EVENTS.find(({ id }) => id === "kitchen-tea");
 
-function Photo({ photo, size = "object_key", alt = "" }) {
-  return <img src={imageUrl(photo[size])} alt={alt} loading="lazy" crossOrigin="anonymous" />;
+function shuffle(list) {
+  const result = [...list];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
 
-function Cover({ photos }) {
+// The photos guests added for an event, in a random order.
+function useGuestPhotos(eventId) {
+  const [photos, setPhotos] = useState([]);
+  useEffect(() => {
+    let current = true;
+    fetchPhotos(eventId)
+      .then((page) => current && setPhotos(shuffle(page.photos)))
+      .catch(() => {}); // the page still works without them
+    return () => {
+      current = false;
+    };
+  }, [eventId]);
+  return photos;
+}
+
+function Cover({ photo }) {
   const text = useText();
-  const [turn, setTurn] = useState(0);
   const days = daysUntil(WEDDING.date);
   const date = formatDate(WEDDING.date, text.language);
-
-  useEffect(() => {
-    const keepStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (photos.length < 2 || keepStill) return;
-    const timer = setInterval(() => setTurn((current) => current + 1), COVER_SECONDS * 1000);
-    return () => clearInterval(timer);
-  }, [photos.length]);
-
   return (
-    <div className={photos.length ? "cover with-photo" : "cover"}>
-      {/* Only the current and the next photo are fetched, to save mobile data. */}
-      {photos.slice(0, turn + 2).map((photo, index) => (
-        <img
-          key={photo.id}
-          className={index === turn % photos.length ? "showing" : ""}
-          src={imageUrl(photo.object_key)}
-          alt=""
-          crossOrigin="anonymous"
-        />
-      ))}
+    <div className={photo ? "cover with-photo" : "cover"}>
+      {photo && <img src={imageUrl(photo.object_key)} alt="" crossOrigin="anonymous" />}
       <div className="cover-text">
         <h1>Simonè & Adriaan</h1>
         <p>{days < 0 ? text.home.married(date) : date}</p>
@@ -50,6 +51,18 @@ function Cover({ photos }) {
         </a>
       </div>
     </div>
+  );
+}
+
+// Words with a looping photo block next to them. Without photos, only the words show.
+function WithBlock({ photos, start, side, children }) {
+  return (
+    <section className={photos.length ? `with-block ${side}` : undefined}>
+      <div>{children}</div>
+      {photos.length > 0 && (
+        <PhotoBlock key={`${photos[0].id}-${photos.length}`} photos={photos} start={start} />
+      )}
+    </section>
   );
 }
 
@@ -72,7 +85,7 @@ function Story({ photos }) {
         const caption = photo[`caption_${text.language}`] || photo.caption_en || photo.caption_af;
         return (
           <figure key={photo.id}>
-            <Photo photo={photo} />
+            <img src={imageUrl(photo.object_key)} alt="" loading="lazy" crossOrigin="anonymous" />
             {caption && <figcaption>{caption}</figcaption>}
           </figure>
         );
@@ -81,62 +94,25 @@ function Story({ photos }) {
   );
 }
 
-// Invites people back into one celebration. The small photos are the newest ones
-// that guests uploaded, so this fills itself.
-function Celebration({ event, photo }) {
+// Invites people back into one celebration.
+function Celebration({ event }) {
   const text = useText();
-  const [recent, setRecent] = useState([]);
   const happened = daysUntil(event.date) < 0;
   const words = text.home.celebrations[event.id];
-
-  useEffect(() => {
-    let current = true;
-    fetchPhotos(event.id)
-      .then(({ photos }) => current && setRecent(photos.slice(0, RECENT_PHOTOS)))
-      .catch(() => {}); // the words and the link still work without them
-    return () => {
-      current = false;
-    };
-  }, [event.id]);
-
   return (
-    <section className={photo ? "celebration with-photo" : "celebration"}>
-      {photo && <Photo photo={photo} />}
-      <div>
-        <p className="date">{formatDate(event.date, text.language)}</p>
-        <h2>{happened ? words.titleAfter : words.titleBefore}</h2>
-        <p>{happened ? words.after : words.before}</p>
-        {recent.length > 0 && (
-          <a className="recent" href={`#/${event.id}`} aria-label={text.home.seePhotos}>
-            {recent.map((item) => (
-              <Photo key={item.id} photo={item} size="thumb_key" />
-            ))}
-          </a>
-        )}
-        <div className="gallery-actions">
-          <a className="button" href={`#/${event.id}`}>
-            {text.home.seePhotos}
-          </a>
-          <a className="button secondary" href={`#/upload?event=${event.id}`}>
-            {text.addPhotos}
-          </a>
-        </div>
+    <>
+      <p className="date">{formatDate(event.date, text.language)}</p>
+      <h2>{happened ? words.titleAfter : words.titleBefore}</h2>
+      <p>{happened ? words.after : words.before}</p>
+      <div className="gallery-actions">
+        <a className="button" href={`#/${event.id}`}>
+          {text.home.seePhotos}
+        </a>
+        <a className="button secondary" href={`#/upload?event=${event.id}`}>
+          {text.addPhotos}
+        </a>
       </div>
-    </section>
-  );
-}
-
-function Moments({ photos }) {
-  const text = useText();
-  return (
-    <section>
-      <h2>{text.home.moments}</h2>
-      <div className="moments">
-        {photos.map((photo) => (
-          <Photo key={photo.id} photo={photo} />
-        ))}
-      </div>
-    </section>
+    </>
   );
 }
 
@@ -145,6 +121,8 @@ export default function Home() {
   const { token } = useAdmin();
   const [photos, setPhotos] = useState([]);
   const [editing, setEditing] = useState(false);
+  const weddingPhotos = useGuestPhotos(WEDDING.id);
+  const kitchenTeaPhotos = useGuestPhotos(KITCHEN_TEA.id);
 
   // Without its photos the page still works, so a failed load needs no message.
   const reload = useCallback(async () => {
@@ -154,36 +132,41 @@ export default function Home() {
     reload().catch(() => {});
   }, [reload]);
 
-  const inSlot = (slot) => photos.filter((photo) => photo.slot === slot);
-  const story = inSlot("story");
-  const moments = inSlot("moments");
+  // The admin's photos of the couple fill the blocks of an event that has no photos yet.
+  const couple = useMemo(() => shuffle(photos.filter(({ slot }) => slot === "couple")), [photos]);
+  const weddingBlock = weddingPhotos.length ? weddingPhotos : couple;
+  const kitchenTeaBlock = kitchenTeaPhotos.length ? kitchenTeaPhotos : couple;
+  const story = photos.filter(({ slot }) => slot === "story");
 
   if (token && editing) {
     return <HomeEditor photos={photos} reload={reload} onDone={() => setEditing(false)} />;
   }
   return (
     <>
-      <Cover photos={inSlot("cover")} />
+      <Cover photo={photos.find(({ slot }) => slot === "cover")} />
       <main className="home">
         {token && (
           <button type="button" className="small" onClick={() => setEditing(true)}>
             {text.editor.open}
           </button>
         )}
-        <p className="welcome">
-          {daysUntil(WEDDING.date) < 0 ? text.home.welcomeAfter : text.home.welcomeBefore}
-        </p>
+        <WithBlock photos={kitchenTeaBlock} start={0} side="right">
+          <p className="welcome">
+            {daysUntil(WEDDING.date) < 0 ? text.home.welcomeAfter : text.home.welcomeBefore}
+          </p>
+        </WithBlock>
         <Verse verse={text.home.loveVerse} />
         {story.length > 0 && <Story photos={story} />}
-        {IN_ORDER.map((event) => (
-          <Celebration key={event.id} event={event} photo={inSlot(`card-${event.id}`)[0]} />
-        ))}
-        {moments.length > 0 && <Moments photos={moments} />}
-        <section className="blessing">
-          <h2>{text.home.blessingTitle}</h2>
-          <p>{text.home.prayer}</p>
-          <Verse verse={text.home.blessingVerse} />
-        </section>
+        <WithBlock photos={kitchenTeaBlock} start={0.5} side="left">
+          <Celebration event={KITCHEN_TEA} />
+        </WithBlock>
+        <WithBlock photos={weddingBlock} start={0.25} side="right">
+          <Celebration event={WEDDING} />
+        </WithBlock>
+        <WithBlock photos={weddingBlock} start={0.75} side="left">
+          <h2>{text.home.thanksTitle}</h2>
+          <p>{text.home.thanks}</p>
+        </WithBlock>
       </main>
     </>
   );
