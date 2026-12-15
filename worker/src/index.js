@@ -12,11 +12,9 @@ const MAX_CAPTION_LENGTH = 300;
 const PAGE_SIZE = 40;
 // Places on the home screen, and how many photos each one takes
 const HOME_SLOTS = new Map([
-  ["cover", 5],
+  ["cover", 1],
+  ["couple", 12],
   ["story", 8],
-  ["moments", 12],
-  ["card-wedding", 1],
-  ["card-kitchen-tea", 1],
 ]);
 const MAX_ADMIN_BATCH = 50;
 const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
