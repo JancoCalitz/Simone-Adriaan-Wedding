@@ -44,7 +44,7 @@ function preflight() {
     status: 204,
     headers: {
       "Access-Control-Allow-Methods": "GET, POST",
-      "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Upload-Code",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type",
       "Access-Control-Max-Age": "86400",
     },
   });
@@ -63,13 +63,12 @@ async function codesMatch(given, expected) {
   return crypto.subtle.timingSafeEqual(a, b);
 }
 
-async function requireUploadCode(request, env) {
-  if (!env.UPLOAD_CODE) throw new HttpError(503, "uploads_not_configured");
-  // The browser percent-encodes the code, because headers cannot carry every character.
-  const given = request.headers.get("X-Upload-Code") ?? "";
-  if (!(await codesMatch(given, encodeURIComponent(env.UPLOAD_CODE)))) {
-    throw new HttpError(401, "bad_upload_code");
-  }
+// Guests need no code. This only stops a script from flooding the site; the limit
+// is high because all the guests on one Wi-Fi network count as one visitor.
+async function limitGuestPosts(request, env) {
+  const visitor = request.headers.get("CF-Connecting-IP") ?? "unknown";
+  const { success } = await env.GUEST_LIMIT.limit({ key: visitor });
+  if (!success) throw new HttpError(429, "too_many_requests");
 }
 
 // A login token is "<expiry>.<signature>". It is signed with ADMIN_CODE
@@ -207,7 +206,7 @@ async function storePhoto(form, objectKey, thumbKey, env) {
 }
 
 async function upload(request, env) {
-  await requireUploadCode(request, env);
+  await limitGuestPosts(request, env);
   const form = await readPhotoForm(request);
   const id = form.get("id");
   const event = form.get("event");
@@ -296,7 +295,7 @@ async function listMessages(url, env) {
 }
 
 async function addMessage(request, env) {
-  await requireUploadCode(request, env);
+  await limitGuestPosts(request, env);
   const body = await readJson(request);
   requireId(body.id);
   const guestName = readText(body.guest_name, MAX_NAME_LENGTH);
