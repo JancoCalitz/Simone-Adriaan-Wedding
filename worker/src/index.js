@@ -8,13 +8,13 @@ const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 const MAX_THUMB_BYTES = 512 * 1024;
 const MAX_REQUEST_BYTES = MAX_PHOTO_BYTES + MAX_THUMB_BYTES + 16 * 1024;
 const MAX_NAME_LENGTH = 60;
-const MAX_MESSAGE_LENGTH = 1000;
 const MAX_CAPTION_LENGTH = 300;
 const PAGE_SIZE = 40;
 // Places on the home screen, and how many photos each one takes
 const HOME_SLOTS = new Map([
   ["cover", 5],
   ["story", 8],
+  ["moments", 12],
   ["card-wedding", 1],
   ["card-kitchen-tea", 1],
 ]);
@@ -243,8 +243,8 @@ async function upload(request, env) {
   return json({ id }, 201);
 }
 
-// Lists are read newest first in pages. A cursor is "<time>_<id>" of the last
-// row on the previous page; readCursor returns [] for the first page.
+// Photos are read newest first in pages. A cursor is "<taken_at>_<id>" of the last
+// photo on the previous page; readCursor returns [] for the first page.
 function readCursor(url) {
   const cursor = url.searchParams.get("cursor");
   if (!cursor) return [];
@@ -253,11 +253,11 @@ function readCursor(url) {
   return [time, id];
 }
 
-// Lists ask for one row more than a page; if it is there, another page follows.
-function nextCursor(rows, timeColumn) {
+// The list asks for one row more than a page; if it is there, another page follows.
+function nextCursor(rows) {
   if (rows.length <= PAGE_SIZE) return null;
   const last = rows[PAGE_SIZE - 1];
-  return `${last[timeColumn]}_${last.id}`;
+  return `${last.taken_at}_${last.id}`;
 }
 
 async function listPhotos(request, url, env) {
@@ -278,48 +278,7 @@ async function listPhotos(request, url, env) {
     .all();
 
   const photos = results.slice(0, PAGE_SIZE);
-  return json({ photos, cursor: nextCursor(results, "taken_at") });
-}
-
-async function listMessages(url, env) {
-  const cursor = readCursor(url);
-  const { results } = await env.DB.prepare(
-    `SELECT id, guest_name, message, created_at FROM messages
-     WHERE hidden = 0 ${cursor.length ? "AND (created_at, id) < (?, ?)" : ""}
-     ORDER BY created_at DESC, id DESC LIMIT ?`,
-  )
-    .bind(...cursor, PAGE_SIZE + 1)
-    .all();
-  const messages = results.slice(0, PAGE_SIZE);
-  return json({ messages, cursor: nextCursor(results, "created_at") });
-}
-
-async function addMessage(request, env) {
-  await limitGuestPosts(request, env);
-  const body = await readJson(request);
-  requireId(body.id);
-  const guestName = readText(body.guest_name, MAX_NAME_LENGTH);
-  const message = readText(body.message, MAX_MESSAGE_LENGTH);
-  if (!guestName || !message) throw new HttpError(400, "missing_text");
-  // A retry sends the same id, so it is ignored instead of posting twice.
-  await env.DB.prepare(
-    `INSERT INTO messages (id, guest_name, message, created_at) VALUES (?, ?, ?, ?)
-     ON CONFLICT (id) DO NOTHING`,
-  )
-    .bind(body.id, guestName, message, new Date().toISOString())
-    .run();
-  return json({ id: body.id }, 201);
-}
-
-async function changeMessage(request, env) {
-  await requireAdmin(request, env);
-  const { action, id } = await readJson(request);
-  requireId(id);
-  if (action !== "remove" && action !== "restore") throw new HttpError(400, "bad_action");
-  await env.DB.prepare("UPDATE messages SET hidden = ? WHERE id = ?")
-    .bind(action === "remove" ? 1 : 0, id)
-    .run();
-  return json({ ok: true });
+  return json({ photos, cursor: nextCursor(results) });
 }
 
 async function listHomePhotos(env) {
@@ -428,16 +387,13 @@ async function route(request, env) {
   if (request.method === "POST") {
     if (path === "/api/upload") return upload(request, env);
     if (path === "/api/admin/login") return login(request, env);
-    if (path === "/api/messages") return addMessage(request, env);
     if (path === "/api/admin/photos") return changePhotos(request, env);
-    if (path === "/api/admin/messages") return changeMessage(request, env);
     if (path === "/api/admin/home/photo") return addHomePhoto(request, env);
     if (path === "/api/admin/home") return changeHomePhotos(request, env);
   }
   if (request.method === "GET") {
     if (path === "/api/photos") return listPhotos(request, url, env);
     if (path === "/api/home") return listHomePhotos(env);
-    if (path === "/api/messages") return listMessages(url, env);
     if (path === "/api/health") return health(env);
     const key = path.match(IMAGE_PATH)?.[1];
     if (key) return image(key, env);
