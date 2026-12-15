@@ -23,9 +23,9 @@ function cardsPage(qrSvg) {
       <h1>Simonè &amp; Adriaan</h1>
       <p class="date">18 · 12 · 2026</p>
       ${qrSvg}
-      <p class="lead">Deel jou foto's met ons</p>
+      <p class="lead">Deel jou foto's van die dag</p>
       <p>Skandeer met jou foon se kamera</p>
-      <p class="lead">Share your photos with us</p>
+      <p class="lead">Share your photos of the day</p>
       <p>Scan with your phone's camera</p>
     </article>`;
   return `<!doctype html>
