@@ -1,15 +1,23 @@
-/* Plain placeholder look. Change the colours and fonts here once the style is chosen. */
+/* The wedding colours: grass green and sky blue. Change colours and fonts here. */
 :root {
+  --dusty-blue: #7595c4;
+  --sky: #9ab8d4;
+  --sage: #b4d294;
+  --grass: #85c370;
+  --forest: #264e2c;
+
   --background: #ffffff;
-  --text: #262626;
-  --muted: #5f5f5f;
-  --line: #d9d9d9;
-  --soft: #edf1ee;
-  --accent: #3f5148;
+  --text: #25302a;
+  --muted: #54625a;
+  --line: #d3dfe8;
+  --soft: #eaf1f7; /* sky blue, very light */
+  --soft-green: #f0f6ea; /* sage, very light */
+  --accent: var(--forest);
+  --accent-blue: #40608f; /* dusty blue, dark enough to read */
   --on-accent: #ffffff;
   --error: #a4262c;
   --body-font: system-ui, sans-serif;
-  --heading-font: Georgia, serif;
+  --heading-font: "Playfair Display Variable", Georgia, serif;
 }
 
 * {
@@ -28,7 +36,9 @@ h2,
 .site-name {
   font-family: var(--heading-font);
   font-weight: 400;
+  font-variant-numeric: lining-nums;
   line-height: 1.2;
+  color: var(--accent);
 }
 
 h1 {
@@ -89,7 +99,6 @@ main {
 }
 
 .site-name {
-  color: inherit;
   font-size: 1.125rem;
   text-decoration: none;
 }
@@ -123,7 +132,7 @@ nav a {
 }
 
 nav a[aria-current] {
-  border-color: var(--accent);
+  border-color: var(--grass);
   color: var(--text);
   font-weight: 600;
 }
@@ -189,12 +198,14 @@ button,
   justify-content: center;
   min-height: min(78svh, 48rem);
   overflow: hidden;
-  background: var(--accent);
+  background: var(--forest);
   color: #fff;
   text-align: center;
 }
 
 .cover:not(.with-photo) {
+  background: linear-gradient(160deg, var(--sky), var(--soft) 60%, #dcebcd);
+  color: var(--accent);
   align-items: center;
   min-height: 24rem;
 }
@@ -217,10 +228,11 @@ button,
 /* Darkens the photo behind the words so they stay readable on any picture */
 .with-photo .cover-text {
   padding-top: 8rem;
-  background: linear-gradient(transparent, rgb(0 0 0 / 55%) 40%, rgb(0 0 0 / 70%));
+  background: linear-gradient(transparent, rgb(16 36 20 / 58%) 40%, rgb(16 36 20 / 76%));
 }
 
 .cover h1 {
+  color: inherit;
   font-size: clamp(2.5rem, 11vw, 5.5rem);
 }
 
@@ -231,6 +243,9 @@ button,
 
 .cover .button {
   margin-top: 0.75rem;
+}
+
+.with-photo .button {
   border-color: #fff;
   background: #fff;
   color: var(--accent);
@@ -275,7 +290,7 @@ button,
 .verses {
   padding: 2.5rem 1.25rem 1rem;
   border-radius: 1rem;
-  background: var(--soft);
+  background: linear-gradient(160deg, #dfeaf4, var(--soft) 45%, var(--soft-green));
   color: var(--accent);
   text-align: center;
 }
@@ -307,6 +322,7 @@ button,
 }
 
 .verse-stack cite {
+  color: var(--accent-blue);
   font-style: normal;
 }
 
@@ -357,10 +373,11 @@ button,
   overflow: hidden;
   border-radius: 1rem;
   background: var(--soft);
-  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 14%);
+  box-shadow: 0.625rem 0.625rem 0 var(--sage);
 }
 
 .with-block.right .photo-block {
+  box-shadow: -0.625rem 0.625rem 0 var(--sky);
   justify-self: end;
 }
 
@@ -511,14 +528,21 @@ button:disabled {
 }
 
 .hero {
-  max-width: 34rem;
   margin: 0 auto 2.5rem;
+  padding: 1.75rem 1.25rem 2rem;
+  border-radius: 1rem;
+  background: linear-gradient(160deg, #dfeaf4, var(--soft) 45%, var(--soft-green));
   text-align: center;
+}
+
+.hero p {
+  max-width: 34rem;
+  margin-inline: auto;
 }
 
 .date {
   margin: 0;
-  color: var(--muted);
+  color: var(--accent-blue);
 }
 
 .countdown {
@@ -558,7 +582,7 @@ button:disabled {
   min-height: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 0.5rem;
   background: var(--line);
 }
 
@@ -613,6 +637,7 @@ button:disabled {
 
 .grid img {
   display: block;
+  border-radius: 0.5rem;
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
@@ -757,7 +782,7 @@ html:has(dialog[open]) {
 }
 
 .login::backdrop {
-  background: rgb(0 0 0 / 50%);
+  background: rgb(16 36 20 / 55%);
 }
 
 .login h2 {
