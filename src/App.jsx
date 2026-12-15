@@ -5,6 +5,7 @@ import { daysUntil, formatDate } from "./dates.js";
 import Gallery from "./Gallery.jsx";
 import Home from "./Home.jsx";
 import { LANGUAGES, TEXT, TextContext, useText } from "./i18n.js";
+import Install from "./Install.jsx";
 import { load, save } from "./storage.js";
 import Upload from "./Upload.jsx";
 
@@ -119,6 +120,7 @@ export default function App() {
         {route.page === "event" && <EventPage event={route.event} />}
         {route.page === "upload" && <Upload key={route.event.id} initialEvent={route.event.id} />}
         <footer>
+          <Install />
           <AdminControl />
         </footer>
       </AdminContext.Provider>

@@ -135,6 +135,15 @@ export const TEXT = {
       noneRemoved: "No removed photos.",
       actionFailed: "That did not work. Please try again.",
     },
+    install: {
+      button: "Install app",
+      title: "Put this on your iPhone or iPad",
+      appleSteps: [
+        "Tap the Share button (a square with an arrow pointing up). It may be behind the ••• button.",
+        "Scroll down and tap “Add to Home Screen”.",
+        "Tap “Add”. The app is now between your other apps.",
+      ],
+    },
     back: "Back to the photos",
     yourName: "Your name",
     whichEvent: "Which day are the photos from?",
@@ -287,6 +296,15 @@ export const TEXT = {
       showPhotos: "Terug na al die foto's",
       noneRemoved: "Geen verwyderde foto's nie.",
       actionFailed: "Dit het nie gewerk nie. Probeer asseblief weer.",
+    },
+    install: {
+      button: "Installeer app",
+      title: "Sit dit op jou iPhone of iPad",
+      appleSteps: [
+        "Tik op die deel-knoppie (“Share”, 'n vierkant met 'n pyl na bo). Dit kan agter die •••-knoppie wees.",
+        "Rol af en tik op “Add to Home Screen”.",
+        "Tik op “Add”. Die app is nou tussen jou ander apps.",
+      ],
     },
     back: "Terug na die foto's",
     yourName: "Jou naam",

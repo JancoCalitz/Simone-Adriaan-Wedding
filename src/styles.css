@@ -66,7 +66,9 @@ footer {
 
 footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 0.5rem;
   padding-top: 1rem;
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--line);
@@ -733,6 +735,15 @@ html:has(dialog[open]) {
 
 .login h2 {
   margin-bottom: 1rem;
+}
+
+.login ol {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+}
+
+.login li {
+  margin-bottom: 0.5rem;
 }
 
 .login-buttons {

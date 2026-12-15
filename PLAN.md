@@ -64,6 +64,7 @@ Setup progress (see section 4):
 - [x] Site published at `https://jancocalitz.github.io/Simone-Adriaan-Wedding/` (every push to `main` republishes it)
 - [x] Full-screen photos (swipe, arrows), single and multiple download, admin remove/restore/delete
 - [x] Personal home screen (admin-picked photos, verses, a prayer, both celebrations), printable table cards
+- [x] Installable as an app on phones and computers (web app manifest; works online only)
 - [ ] Home screen photos and story words added by the owner
 - [x] Uploading, admin and deleting tested by the owner on a phone
 - [ ] Remaining build phases

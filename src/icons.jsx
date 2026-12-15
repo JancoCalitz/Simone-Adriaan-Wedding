@@ -38,6 +38,13 @@ export const RefreshIcon = () => (
   </Icon>
 );
 
+export const InstallIcon = () => (
+  <Icon>
+    <path d="M12 4v11M7 11l5 5 5-5" />
+    <path d="M5 20h14" />
+  </Icon>
+);
+
 export const LockIcon = () => (
   <Icon>
     <rect x="5" y="11" width="14" height="9" rx="2" />

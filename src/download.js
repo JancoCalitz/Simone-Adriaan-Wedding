@@ -1,6 +1,7 @@
 import { downloadZip } from "client-zip";
 import { fetchImage } from "./api.js";
 import { TIME_ZONE } from "./config.js";
+import { isAppleMobile } from "./platform.js";
 
 // Phones hold all of these in memory at once, so keep the number modest.
 export const MAX_DOWNLOAD = 50;
@@ -30,10 +31,6 @@ export async function fetchFiles(photos, onProgress) {
   }
   return files;
 }
-
-const isAppleMobile = () =>
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
 function saveToDisk(blob, name) {
   const link = document.createElement("a");
