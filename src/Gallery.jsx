@@ -4,6 +4,7 @@ import { changePhotos, fetchPhotos, imageUrl } from "./api.js";
 import DownloadButton from "./DownloadButton.jsx";
 import { MAX_DOWNLOAD } from "./download.js";
 import { useText } from "./i18n.js";
+import { RefreshIcon } from "./icons.jsx";
 import Lightbox from "./Lightbox.jsx";
 
 export default function Gallery({ event }) {
@@ -132,18 +133,19 @@ export default function Gallery({ event }) {
     <section aria-busy={status === "loading"}>
       <div className="gallery-heading">
         <h2>{showRemoved ? text.admin.showRemoved : text.photos}</h2>
-        <div>
+        <div className="gallery-actions">
           {token && (
-            <button type="button" className="quiet" onClick={() => setWantRemoved(!showRemoved)}>
+            <button type="button" className="small" onClick={() => setWantRemoved(!showRemoved)}>
               {showRemoved ? text.admin.showPhotos : text.admin.showRemoved}
             </button>
           )}
           {photos.length > 0 && !selecting && (
-            <button type="button" className="quiet" onClick={() => setSelectedIds(new Set())}>
+            <button type="button" className="small" onClick={() => setSelectedIds(new Set())}>
               {text.select}
             </button>
           )}
-          <button type="button" className="quiet" onClick={() => loadPage(null)}>
+          <button type="button" className="small" onClick={() => loadPage(null)}>
+            <RefreshIcon />
             {text.refresh}
           </button>
         </div>
@@ -191,12 +193,12 @@ export default function Gallery({ event }) {
           </p>
           <button
             type="button"
-            className="quiet"
+            className="small"
             onClick={() => setSelectedIds(new Set(photos.map((photo) => photo.id)))}
           >
             {text.selectAll}
           </button>
-          <button type="button" className="quiet" onClick={() => setSelectedIds(null)}>
+          <button type="button" className="small" onClick={() => setSelectedIds(null)}>
             {text.cancel}
           </button>
           <DownloadButton

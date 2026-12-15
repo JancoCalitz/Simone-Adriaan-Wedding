@@ -66,6 +66,9 @@ footer {
 footer {
   display: flex;
   justify-content: flex-end;
+  padding-top: 1rem;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
 }
 
 main {
@@ -144,6 +147,28 @@ button,
   color: var(--accent);
 }
 
+.small {
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+  background: var(--background);
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+@media (hover: hover) {
+  .small:hover:enabled {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+}
+
 .quiet {
   min-width: 2.75rem;
   min-height: 2.75rem;
@@ -179,7 +204,14 @@ button:disabled {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.5rem;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.gallery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .grid {

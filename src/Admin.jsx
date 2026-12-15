@@ -1,6 +1,7 @@
 import { createContext, useContext, useRef, useState } from "react";
 import { logIn } from "./api.js";
 import { useText } from "./i18n.js";
+import { LockIcon } from "./icons.jsx";
 
 // token is "" for guests. The Worker checks it on every admin request, so
 // showing or hiding buttons here is only for convenience, not security.
@@ -35,9 +36,10 @@ export function AdminControl() {
     <>
       <button
         type="button"
-        className="quiet"
+        className="small"
         onClick={() => (token ? setToken("") : dialog.current.showModal())}
       >
+        <LockIcon />
         {token ? text.logOut : text.open}
       </button>
       <dialog ref={dialog} className="login" aria-labelledby="login-title">
@@ -49,7 +51,7 @@ export function AdminControl() {
           </label>
           {error && <p role="alert">{error}</p>}
           <div className="login-buttons">
-            <button type="button" className="quiet" onClick={() => dialog.current.close()}>
+            <button type="button" className="small" onClick={() => dialog.current.close()}>
               {cancel}
             </button>
             <button type="submit" disabled={busy}>
