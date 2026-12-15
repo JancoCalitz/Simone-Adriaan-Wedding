@@ -63,9 +63,9 @@ Setup progress (see section 4):
 - [x] Phase 1 code: site, upload, gallery, both tabs, both languages
 - [x] Site published at `https://jancocalitz.github.io/Simone-Adriaan-Wedding/` (every push to `main` republishes it)
 - [x] Full-screen photos (swipe, arrows), single and multiple download, admin remove/restore/delete
-- [x] Home screen with admin-picked photos, guest messages, printable table cards
+- [x] Personal home screen (admin-picked photos, verses, a prayer, both celebrations), printable table cards
 - [ ] Home screen photos and story words added by the owner
-- [ ] Phase 1 tested with real phone photos
+- [x] Uploading, admin and deleting tested by the owner on a phone
 - [ ] Remaining build phases
 
 ## 4. Remaining setup
@@ -116,8 +116,6 @@ Guest phone --QR--> Static site (GitHub Pages)
 - `GET /api/photos?removed=1` : the removed photos, admin only.
 - `GET /api/home` : photos picked for the home screen. `POST /api/admin/home/photo` adds one;
   `POST /api/admin/home` changes the order or words, or deletes one.
-- `GET /api/messages`, `POST /api/messages` : notes for the couple.
-  `POST /api/admin/messages` removes or restores one.
 - `GET /api/health` : simple check.
 
 Rules:
@@ -125,7 +123,7 @@ Rules:
 - Allowed types: JPEG, PNG, WebP, HEIC (converted client-side if possible), MP4/MOV for video.
 - Size limits: images after compression should be under ~3 MB; videos max 30 seconds and a hard size cap. **Verify the current Workers request-body limit in Cloudflare's docs before allowing video through the Worker.** If it is too small, switch videos to presigned direct-to-R2 uploads (needs the R2 API token).
 - There is no upload code, by the owner's choice: uploading must be as easy as possible. Anyone with the link
-  can upload. A high per-network rate limit stops floods, and the admin can remove photos and messages.
+  can upload. A high per-network rate limit stops floods, and the admin can remove photos.
 - Never log or return secrets. Never expose the bucket publicly.
 
 ## 6. Database schema
@@ -148,7 +146,7 @@ CREATE INDEX idx_photos_taken ON photos(taken_at);
 ```
 Changes after the first version are in `worker/migrations/`. `0001_add_event.sql` adds the `event`
 column (`wedding` or `kitchen-tea`) and an index for it. `0002_home_and_messages.sql` adds the `home_photos`
-and `messages` tables.
+table. Its `messages` table is removed again by `0003_drop_messages.sql`.
 
 (If `thumb_key` is needed after the first deploy, add it with a migration, not by recreating the table.)
 
@@ -169,7 +167,8 @@ and `messages` tables.
 ## 8. Pages / screens
 
 1. **Home / story**: cover photos with names, date and countdown ("Married on..." afterwards), their
-   story, a card for each event, and messages from guests. The admin picks the photos on the site itself,
+   story, a section to relive each celebration (with the newest guest photos), a collage of favourite
+   moments, Bible verses and a prayer. All the words are in `src/i18n.js`. The admin picks the photos on the site itself,
    so private photos never go into the public repo.
 2. **Upload** (opened by the QR code): enter name, choose photos, see progress, retry failures,
    a clear "you can also upload later from home" message.
