@@ -5,6 +5,7 @@ import { EVENTS } from "./config.js";
 import { useText } from "./i18n.js";
 import { preparePhoto } from "./preparePhoto.js";
 import UploadDone from "./UploadDone.jsx";
+import { useScreenAwake } from "./useScreenAwake.js";
 
 // The admin's extra choice: photos for the rotating blocks on the home page.
 const HOME = "home";
@@ -43,6 +44,8 @@ export default function Upload({ initialEvent }) {
   const done = items.filter((item) => item.status === "done").length;
   const failed = items.filter((item) => item.status === "failed").length;
   const sendable = items.filter(canSend).length;
+
+  useScreenAwake(busy);
 
   useEffect(() => {
     if (!busy) return;
