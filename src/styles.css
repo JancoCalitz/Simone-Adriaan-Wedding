@@ -742,6 +742,40 @@ html:has(dialog[open]) {
   gap: 0.5rem;
 }
 
+/* Upload finished */
+.done {
+  text-align: center;
+}
+
+.done h2 {
+  margin: 1rem 0 0.5rem;
+}
+
+.done p {
+  margin: 0 0 1.25rem;
+}
+
+.done button {
+  width: 100%;
+}
+
+.done button + button {
+  margin-top: 0.5rem;
+}
+
+.done-tick {
+  width: 4rem;
+  fill: var(--accent);
+}
+
+.done-tick path {
+  fill: none;
+  stroke: var(--on-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* Upload page */
 form {
   max-width: 34rem;
@@ -837,10 +871,6 @@ fieldset:disabled .file-picker {
 [role="alert"] > p,
 p[role="alert"] {
   color: var(--error);
-}
-
-.thanks {
-  font-weight: 600;
 }
 
 .hint {

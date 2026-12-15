@@ -140,7 +140,12 @@ export const TEXT = {
     upload: (count) => (count === 1 ? "Upload 1 photo" : `Upload ${count} photos`),
     progress: (done, total) => `${done} of ${total} uploaded`,
     keepOpen: "Please keep this page open until it is done.",
-    allDone: "Thank you! Your photos have been added.",
+    uploaded: {
+      title: (count) =>
+        count === 1 ? "Your photo is uploaded!" : `All ${count} photos are uploaded!`,
+      next: "Thank you! Taking you to the photos…",
+      addMore: "Add more photos",
+    },
     someFailed: (count) =>
       count === 1 ? "1 photo did not upload." : `${count} photos did not upload.`,
     retry: "Try those again",
@@ -291,7 +296,11 @@ export const TEXT = {
     upload: (count) => (count === 1 ? "Laai 1 foto op" : `Laai ${count} foto's op`),
     progress: (done, total) => `${done} van ${total} opgelaai`,
     keepOpen: "Hou asseblief hierdie bladsy oop totdat dit klaar is.",
-    allDone: "Dankie! Jou foto's is bygevoeg.",
+    uploaded: {
+      title: (count) => (count === 1 ? "Jou foto is opgelaai!" : `Al ${count} foto's is opgelaai!`),
+      next: "Dankie! Ons neem jou nou na die foto's…",
+      addMore: "Voeg nog foto's by",
+    },
     someFailed: (count) =>
       count === 1 ? "1 foto het nie opgelaai nie." : `${count} foto's het nie opgelaai nie.`,
     retry: "Probeer daardie weer",

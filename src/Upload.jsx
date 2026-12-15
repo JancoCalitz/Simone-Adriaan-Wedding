@@ -4,6 +4,7 @@ import { EVENTS } from "./config.js";
 import { useText } from "./i18n.js";
 import { preparePhoto } from "./preparePhoto.js";
 import { load, save } from "./storage.js";
+import UploadDone from "./UploadDone.jsx";
 
 const canSend = (item) => item.status === "waiting" || item.status === "failed";
 
@@ -130,7 +131,6 @@ export default function Upload({ initialEvent }) {
           {(busy || done > 0) && <p>{text.progress(done, items.length)}</p>}
           {busy && <p>{text.keepOpen}</p>}
           {!busy && failed > 0 && <p>{text.someFailed(failed)}</p>}
-          {!busy && done > 0 && done === items.length && <p className="thanks">{text.allDone}</p>}
         </div>
 
         {!busy && sendable > 0 && (
@@ -139,6 +139,10 @@ export default function Upload({ initialEvent }) {
       </form>
 
       <p className="hint">{text.later}</p>
+
+      {!busy && done > 0 && done === items.length && (
+        <UploadDone count={done} event={event} onAddMore={() => setItems([])} />
+      )}
     </main>
   );
 }
