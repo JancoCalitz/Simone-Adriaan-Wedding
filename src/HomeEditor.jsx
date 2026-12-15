@@ -7,7 +7,7 @@ import { preparePhoto } from "./preparePhoto.js";
 // The limits must match HOME_SLOTS in worker/src/index.js.
 const SLOTS = [
   { id: "cover", limit: 1 },
-  { id: "couple", limit: 12 },
+  { id: "couple", limit: 30 },
   { id: "story", limit: 8 },
 ];
 const HOME_PHOTO_EDGE = 2000; // smaller than guest photos, so the home screen opens quickly

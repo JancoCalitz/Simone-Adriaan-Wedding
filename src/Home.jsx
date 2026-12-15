@@ -110,6 +110,7 @@ export default function Home() {
   const text = useText();
   const { token } = useAdmin();
   const [photos, setPhotos] = useState([]);
+  const [loaded, setLoaded] = useState(false);
   const [editing, setEditing] = useState(false);
   const weddingPhotos = useGuestPhotos(WEDDING.id);
   const kitchenTeaPhotos = useGuestPhotos(KITCHEN_TEA.id);
@@ -119,13 +120,17 @@ export default function Home() {
     setPhotos((await fetchHome()).photos);
   }, []);
   useEffect(() => {
-    reload().catch(() => {});
+    reload()
+      .catch(() => {})
+      .finally(() => setLoaded(true));
   }, [reload]);
 
-  // The admin's photos of the couple fill the blocks of an event that has no photos yet.
+  // The admin's own photos fill all the blocks. Without any, each block shows the guests'
+  // photos of its event. Waiting for "loaded" stops guest photos from flashing up first.
   const couple = useMemo(() => shuffle(photos.filter(({ slot }) => slot === "couple")), [photos]);
-  const weddingBlock = weddingPhotos.length ? weddingPhotos : couple;
-  const kitchenTeaBlock = kitchenTeaPhotos.length ? kitchenTeaPhotos : couple;
+  const blockPhotos = (guestPhotos) => (couple.length || !loaded ? couple : guestPhotos);
+  const weddingBlock = blockPhotos(weddingPhotos);
+  const kitchenTeaBlock = blockPhotos(kitchenTeaPhotos);
   const story = photos.filter(({ slot }) => slot === "story");
 
   if (token && editing) {

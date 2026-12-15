@@ -13,7 +13,7 @@ const PAGE_SIZE = 40;
 // Places on the home screen, and how many photos each one takes
 const HOME_SLOTS = new Map([
   ["cover", 1],
-  ["couple", 12],
+  ["couple", 30],
   ["story", 8],
 ]);
 const MAX_ADMIN_BATCH = 50;

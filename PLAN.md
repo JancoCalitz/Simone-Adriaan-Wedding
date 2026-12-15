@@ -170,8 +170,8 @@ table. Its `messages` table is removed again by `0003_drop_messages.sql`.
 1. **Home / story**: one main photo with names, date and countdown ("Married on..." afterwards), five Bible
    passages that change every 30 seconds (with dots and swiping),
    their story, a section for each celebration and a thank you to the guests. Four rounded photo blocks sit
-   next to the words: two loop through the kitchen tea photos and two through the wedding photos, in random
-   order. Until an event has photos, its blocks show general photos of the couple. All the words are in
+   next to the words and rotate through the admin's own photos (up to 30), in random order. Without any, two
+   show the kitchen tea photos and two the wedding photos that guests added. All the words are in
    `src/i18n.js`. The admin picks the photos on the site itself,
    so private photos never go into the public repo.
 2. **Upload** (opened by the QR code): enter name, choose photos, see progress, retry failures,
