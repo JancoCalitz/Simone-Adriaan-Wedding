@@ -62,6 +62,8 @@ Setup progress (see section 4):
 - [x] Phase 1 code: site, upload, gallery, both tabs, both languages
 - [x] Site published at `https://jancocalitz.github.io/Simone-Adriaan-Wedding/` (every push to `main` republishes it)
 - [x] Full-screen photos (swipe, arrows), single and multiple download, admin remove/restore/delete
+- [x] Home screen with admin-picked photos, guest messages, printable table cards
+- [ ] Home screen photos and story words added by the owner
 - [ ] Phase 1 tested with real phone photos
 - [ ] Remaining build phases
 
@@ -111,6 +113,10 @@ Guest phone --QR--> Static site (GitHub Pages)
 - `POST /api/admin/login` : swaps `ADMIN_CODE` for a 12-hour login; about 5 tries a minute per visitor.
 - `POST /api/admin/photos` : remove (hide), restore, or delete forever. Only removed photos can be deleted.
 - `GET /api/photos?removed=1` : the removed photos, admin only.
+- `GET /api/home` : photos picked for the home screen. `POST /api/admin/home/photo` adds one;
+  `POST /api/admin/home` changes the order or words, or deletes one.
+- `GET /api/messages`, `POST /api/messages` (upload code) : notes for the couple.
+  `POST /api/admin/messages` removes or restores one.
 - `GET /api/health` : simple check.
 
 Rules:
@@ -139,7 +145,8 @@ CREATE TABLE photos (
 CREATE INDEX idx_photos_taken ON photos(taken_at);
 ```
 Changes after the first version are in `worker/migrations/`. `0001_add_event.sql` adds the `event`
-column (`wedding` or `kitchen-tea`) and an index for it.
+column (`wedding` or `kitchen-tea`) and an index for it. `0002_home_and_messages.sql` adds the `home_photos`
+and `messages` tables.
 
 (If `thumb_key` is needed after the first deploy, add it with a migration, not by recreating the table.)
 
@@ -159,7 +166,9 @@ column (`wedding` or `kitchen-tea`) and an index for it.
 
 ## 8. Pages / screens
 
-1. **Home / story**: names, date, a short welcome, the countdown before the day, link to the gallery.
+1. **Home / story**: cover photos with names, date and countdown ("Married on..." afterwards), their
+   story, a card for each event, and messages from guests. The admin picks the photos on the site itself,
+   so private photos never go into the public repo.
 2. **Upload** (opened by the QR code): enter name, choose photos, see progress, retry failures,
    a clear "you can also upload later from home" message.
 3. **Timeline gallery**: the feature above.
@@ -183,9 +192,9 @@ moved here from Phase 3. The order before the day is: publish, test on real phon
 (Full-screen view, lazy loading and admin remove/delete are already done.)
 
 **Phase 3: Polish and safety.** Design pass (section 10), rate limiting, error states, offline/retry
-upload queue, printable QR/seat-card layout.
+upload queue.
 
-**Phase 4: Extras (only if time).** Missions, voice-note guestbook, live wall, post-wedding story page.
+**Phase 4: Extras (only if time).** Favourites shown on the home screen, missions, voice-note guestbook, live wall, post-wedding story page.
 
 **Phase 5: Before the day.** Test on 5-10 real phones including older Androids and weak signal.
 Remove `localhost` from the CORS policy. Set the upload code. Dry-run with friends.
