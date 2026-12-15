@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAdmin } from "./Admin.jsx";
-import { BadCodeError, changeMessage, fetchMessages, sendMessage } from "./api.js";
+import { changeMessage, fetchMessages, sendMessage } from "./api.js";
 import { useText } from "./i18n.js";
 import { load, save } from "./storage.js";
 
@@ -8,8 +8,6 @@ function MessageForm({ onSent }) {
   const text = useText();
   const [name, setName] = useState(() => load("name"));
   const [message, setMessage] = useState("");
-  const [code, setCode] = useState(() => load("code"));
-  const [askForCode, setAskForCode] = useState(() => !load("code"));
   const [status, setStatus] = useState("idle");
   // Kept until the message is sent, so trying again cannot post it twice.
   const id = useRef(crypto.randomUUID());
@@ -20,18 +18,14 @@ function MessageForm({ onSent }) {
     if (!details.guest_name || !details.message) return;
     setStatus("sending");
     try {
-      await sendMessage({ id: id.current, ...details }, code.trim());
+      await sendMessage({ id: id.current, ...details });
       save("name", details.guest_name);
-      save("code", code.trim());
-      setAskForCode(false);
       id.current = crypto.randomUUID();
       setMessage("");
       setStatus("sent");
       onSent();
-    } catch (error) {
-      const badCode = error instanceof BadCodeError;
-      if (badCode) setAskForCode(true);
-      setStatus(badCode ? "badCode" : "failed");
+    } catch {
+      setStatus("failed");
     }
   }
 
@@ -57,19 +51,6 @@ function MessageForm({ onSent }) {
           required
         />
       </label>
-      {askForCode && (
-        <label>
-          {text.uploadCode}
-          <input
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            autoCapitalize="none"
-            autoComplete="off"
-            required
-          />
-        </label>
-      )}
-      {status === "badCode" && <p role="alert">{text.badCode}</p>}
       {status === "failed" && <p role="alert">{text.messages.failed}</p>}
       <p role="status" className="thanks">
         {status === "sent" && text.messages.sent}

@@ -9,17 +9,10 @@ import { load, save } from "./storage.js";
 import Upload from "./Upload.jsx";
 
 // Pages live after the "#" because GitHub Pages only serves one HTML file:
-//   #/   #/wedding   #/kitchen-tea   #/upload?event=wedding&code=...
+//   #/   #/wedding   #/kitchen-tea   #/upload?event=wedding
 function readRoute() {
   const [path, query] = window.location.hash.replace(/^#\/?/, "").split("?");
   const params = new URLSearchParams(query);
-  const code = params.get("code");
-  if (code) {
-    // Remember the code from the QR link, then take it out of the address bar.
-    save("code", code);
-    params.delete("code");
-    window.history.replaceState(null, "", `#/${path}?${params}`);
-  }
   const isUpload = path === "upload";
   const requested = isUpload ? params.get("event") : path;
   const event = EVENTS.find(({ id }) => id === requested);

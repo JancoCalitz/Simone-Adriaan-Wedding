@@ -2,8 +2,6 @@ import { API_URL } from "./config.js";
 
 const UPLOAD_TIMEOUT_MS = 120_000;
 
-export class BadCodeError extends Error {}
-
 export class ApiError extends Error {
   constructor(status) {
     super(`Request failed: ${status}`);
@@ -72,16 +70,10 @@ async function postPhoto(path, prepared, fields, headers) {
   }
 }
 
-const guestCode = (code) => ({ "X-Upload-Code": encodeURIComponent(code) });
-
-function explainBadCode(error) {
-  throw error.status === 401 ? new BadCodeError() : error;
-}
-
-export function uploadPhoto({ id, prepared, guestName, event, code }) {
+export function uploadPhoto({ id, prepared, guestName, event }) {
   const { takenAt, width, height } = prepared;
   const fields = { id, event, guest_name: guestName, taken_at: takenAt, width, height };
-  return postPhoto("/api/upload", prepared, fields, guestCode(code)).catch(explainBadCode);
+  return postPhoto("/api/upload", prepared, fields);
 }
 
 export async function fetchMessages(cursor) {
@@ -89,8 +81,8 @@ export async function fetchMessages(cursor) {
   return (await request(`/api/messages${query}`)).json();
 }
 
-export function sendMessage(message, code) {
-  return postJson("/api/messages", message, guestCode(code)).catch(explainBadCode);
+export function sendMessage(message) {
+  return postJson("/api/messages", message);
 }
 
 export function changeMessage(change, token) {
