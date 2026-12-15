@@ -5,8 +5,8 @@ import { EVENTS } from "./config.js";
 import { daysUntil, formatDate } from "./dates.js";
 import HomeEditor from "./HomeEditor.jsx";
 import { useText } from "./i18n.js";
-import { RingsIcon } from "./icons.jsx";
 import PhotoBlock from "./PhotoBlock.jsx";
+import Verses from "./Verses.jsx";
 
 const WEDDING = EVENTS.find(({ id }) => id === "wedding");
 const KITCHEN_TEA = EVENTS.find(({ id }) => id === "kitchen-tea");
@@ -63,16 +63,6 @@ function WithBlock({ photos, start, side, children }) {
         <PhotoBlock key={`${photos[0].id}-${photos.length}`} photos={photos} start={start} />
       )}
     </section>
-  );
-}
-
-function Verse({ verse }) {
-  return (
-    <blockquote className="verse">
-      <RingsIcon />
-      <p>{verse.words}</p>
-      <cite>{verse.source}</cite>
-    </blockquote>
   );
 }
 
@@ -155,7 +145,7 @@ export default function Home() {
             {daysUntil(WEDDING.date) < 0 ? text.home.welcomeAfter : text.home.welcomeBefore}
           </p>
         </WithBlock>
-        <Verse verse={text.home.loveVerse} />
+        <Verses />
         {story.length > 0 && <Story photos={story} />}
         <WithBlock photos={kitchenTeaBlock} start={0.5} side="left">
           <Celebration event={KITCHEN_TEA} />

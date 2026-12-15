@@ -167,7 +167,8 @@ table. Its `messages` table is removed again by `0003_drop_messages.sql`.
 
 ## 8. Pages / screens
 
-1. **Home / story**: one main photo with names, date and countdown ("Married on..." afterwards), a verse,
+1. **Home / story**: one main photo with names, date and countdown ("Married on..." afterwards), five Bible
+   passages that change every 30 seconds (with dots and swiping),
    their story, a section for each celebration and a thank you to the guests. Four rounded photo blocks sit
    next to the words: two loop through the kitchen tea photos and two through the wedding photos, in random
    order. Until an event has photos, its blocks show general photos of the couple. All the words are in

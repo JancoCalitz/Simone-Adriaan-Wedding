@@ -272,23 +272,69 @@ button,
   overflow-wrap: anywhere;
 }
 
-.verse {
+.verses {
+  padding: 2.5rem 1.25rem 1rem;
   border-radius: 1rem;
-  margin: 3rem 0 0;
-  padding: 2.5rem 1.25rem;
   background: var(--soft);
   color: var(--accent);
   text-align: center;
 }
 
-.verse p {
+.verse-stack {
+  display: grid;
+  align-items: center;
+}
+
+.verse-stack blockquote {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s,
+    visibility 0.6s;
+}
+
+.verse-stack .current {
+  opacity: 1;
+  visibility: visible;
+}
+
+.verse-stack p {
   max-width: 38rem;
   margin: 1rem auto;
   font: 1.3125rem/1.6 var(--heading-font);
 }
 
-.verse cite {
+.verse-stack cite {
   font-style: normal;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+/* The dot is small, but the area to tap around it is finger-sized */
+.dots button {
+  width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.dots button::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+}
+
+.dots [aria-current]::before {
+  background: var(--accent);
 }
 
 .rings {
@@ -392,11 +438,11 @@ button,
     text-align: left;
   }
 
-  .verse {
-    padding: 3.5rem 2rem;
+  .verses {
+    padding: 3rem 2rem 1.5rem;
   }
 
-  .verse p {
+  .verse-stack p {
     font-size: 1.5rem;
   }
 

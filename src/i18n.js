@@ -12,11 +12,31 @@ export const TEXT = {
         "Two families, one love and a day to thank God for. Walk with us as Simonè and Adriaan begin their life together.",
       welcomeAfter:
         "Two families, one love and a day we will always thank God for. Come and remember it with Simonè and Adriaan.",
-      loveVerse: {
-        words:
-          "“Love is patient and is kind … bears all things, believes all things, hopes all things, endures all things. Love never fails.”",
-        source: "1 Corinthians 13:4, 7–8",
-      },
+      versesLabel: "Bible passages",
+      verses: [
+        {
+          words:
+            "“Love is patient and is kind … bears all things, believes all things, hopes all things, endures all things. Love never fails.”",
+          source: "1 Corinthians 13:4, 7–8",
+        },
+        {
+          words:
+            "“Two are better than one, because they have a good reward for their labor … and a threefold cord is not quickly broken.”",
+          source: "Ecclesiastes 4:9, 12",
+        },
+        {
+          words: "“Above all these things, walk in love, which is the bond of perfection.”",
+          source: "Colossians 3:14",
+        },
+        {
+          words: "“What therefore God has joined together, let no man separate.”",
+          source: "Mark 10:9",
+        },
+        {
+          words: "“… but as for me and my house, we will serve the LORD.”",
+          source: "Joshua 24:15",
+        },
+      ],
       story: "Their story",
       celebrations: {
         wedding: {
@@ -168,11 +188,32 @@ export const TEXT = {
         "Twee families, een liefde en 'n dag om God voor te dank. Stap saam met ons terwyl Simonè en Adriaan hul lewe saam begin.",
       welcomeAfter:
         "Twee families, een liefde en 'n dag waarvoor ons God altyd sal dank. Kom onthou dit saam met Simonè en Adriaan.",
-      loveVerse: {
-        words:
-          "“Die liefde is lankmoedig en vriendelik … Dit bedek alles, glo alles, hoop alles, verdra alles. Die liefde vergaan nimmermeer.”",
-        source: "1 Korintiërs 13:4, 7–8",
-      },
+      versesLabel: "Bybelverse",
+      verses: [
+        {
+          words:
+            "“Die liefde is lankmoedig en vriendelik … Dit bedek alles, glo alles, hoop alles, verdra alles. Die liefde vergaan nimmermeer …”",
+          source: "1 Korintiërs 13:4, 7–8",
+        },
+        {
+          words:
+            "“Twee is beter as een, want hulle het 'n goeie beloning vir hulle moeitevolle arbeid … en 'n driedubbele lyn word nie gou verbreek nie.”",
+          source: "Prediker 4:9, 12",
+        },
+        {
+          words:
+            "“En beklee julle bo dit alles met die liefde wat die band van die volmaaktheid is.”",
+          source: "Kolossense 3:14",
+        },
+        {
+          words: "“Wat God dan saamgevoeg het, mag geen mens skei nie.”",
+          source: "Markus 10:9",
+        },
+        {
+          words: "“… maar ek en my huis, ons sal die HERE dien.”",
+          source: "Josua 24:15",
+        },
+      ],
       story: "Hul storie",
       celebrations: {
         wedding: {
