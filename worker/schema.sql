@@ -2,7 +2,7 @@ CREATE TABLE photos (
   id TEXT PRIMARY KEY,
   object_key TEXT NOT NULL,
   thumb_key TEXT,
-  guest_name TEXT,
+  guest_name TEXT, -- no longer used: photos show no names
   kind TEXT DEFAULT 'photo',
   moment TEXT,
   taken_at TEXT,

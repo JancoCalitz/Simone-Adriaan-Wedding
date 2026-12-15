@@ -7,7 +7,6 @@ const EVENTS = new Set(["wedding", "kitchen-tea"]);
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 const MAX_THUMB_BYTES = 512 * 1024;
 const MAX_REQUEST_BYTES = MAX_PHOTO_BYTES + MAX_THUMB_BYTES + 16 * 1024;
-const MAX_NAME_LENGTH = 60;
 const MAX_CAPTION_LENGTH = 300;
 const PAGE_SIZE = 40;
 // Places on the home screen, and how many photos each one takes
@@ -218,10 +217,8 @@ async function upload(request, env) {
   const form = await readPhotoForm(request);
   const id = form.get("id");
   const event = form.get("event");
-  const guestName = readText(form.get("guest_name"), MAX_NAME_LENGTH);
   requireId(id);
   if (!EVENTS.has(event)) throw new HttpError(400, "bad_event");
-  if (!guestName) throw new HttpError(400, "missing_name");
 
   // The browser picks the id, so retrying after a lost response cannot create a
   // duplicate. An id that is already stored is never overwritten.
@@ -233,14 +230,13 @@ async function upload(request, env) {
   await storePhoto(form, objectKey, thumbKey, env);
 
   await env.DB.prepare(
-    `INSERT INTO photos (id, object_key, thumb_key, guest_name, event, taken_at, width, height)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO photos (id, object_key, thumb_key, event, taken_at, width, height)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       id,
       objectKey,
       thumbKey,
-      guestName,
       event,
       readTakenAt(form.get("taken_at")),
       readDimension(form.get("width")),
@@ -278,7 +274,7 @@ async function listPhotos(request, url, env) {
   const cursor = readCursor(url);
 
   const { results } = await env.DB.prepare(
-    `SELECT id, guest_name, taken_at, width, height, object_key, thumb_key FROM photos
+    `SELECT id, taken_at, width, height, object_key, thumb_key FROM photos
      WHERE event = ? AND hidden = ? ${cursor.length ? "AND (taken_at, id) < (?, ?)" : ""}
      ORDER BY taken_at DESC, id DESC LIMIT ?`,
   )

@@ -619,15 +619,6 @@ button:disabled {
   background: var(--line);
 }
 
-.caption {
-  display: block;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.875rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 @media (min-width: 48rem) {
   h1 {
     font-size: 3rem;

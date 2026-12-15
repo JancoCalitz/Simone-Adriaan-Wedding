@@ -6,15 +6,14 @@ import { isAppleMobile } from "./platform.js";
 // Phones hold all of these in memory at once, so keep the number modest.
 export const MAX_DOWNLOAD = 50;
 
-// Example: 2026-12-18_15-30_Oom-Piet_1a2b3c4d.jpg, so files sort by time taken.
+// Example: 2026-12-18_15-30_1a2b3c4d.jpg, so files sort by time taken.
 function fileName(photo) {
   const time = new Intl.DateTimeFormat("sv-SE", {
     timeZone: TIME_ZONE,
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(photo.taken_at));
-  const guest = photo.guest_name.replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
-  return `${time.replace(" ", "_").replace(":", "-")}_${guest}_${photo.id.slice(0, 8)}.jpg`;
+  return `${time.replace(" ", "_").replace(":", "-")}_${photo.id.slice(0, 8)}.jpg`;
 }
 
 export async function fetchFiles(photos, onProgress) {

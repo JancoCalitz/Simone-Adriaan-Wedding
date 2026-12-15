@@ -70,9 +70,9 @@ async function postPhoto(path, prepared, fields, headers) {
   }
 }
 
-export function uploadPhoto({ id, prepared, guestName, event }) {
+export function uploadPhoto({ id, prepared, event }) {
   const { takenAt, width, height } = prepared;
-  const fields = { id, event, guest_name: guestName, taken_at: takenAt, width, height };
+  const fields = { id, event, taken_at: takenAt, width, height };
   return postPhoto("/api/upload", prepared, fields);
 }
 

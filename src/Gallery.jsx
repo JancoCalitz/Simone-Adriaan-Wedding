@@ -3,6 +3,7 @@ import { useAdmin } from "./Admin.jsx";
 import { changePhotos, fetchPhotos, imageUrl } from "./api.js";
 import DownloadButton from "./DownloadButton.jsx";
 import { MAX_DOWNLOAD } from "./download.js";
+import { timeTaken } from "./dates.js";
 import { useText } from "./i18n.js";
 import { RefreshIcon } from "./icons.jsx";
 import Lightbox from "./Lightbox.jsx";
@@ -157,13 +158,12 @@ export default function Gallery({ event }) {
             <button
               type="button"
               className="tile"
-              aria-label={selecting ? text.photoBy(photo.guest_name) : text.open(photo.guest_name)}
+              aria-label={(selecting ? text.photoAt : text.open)(timeTaken(photo))}
               aria-pressed={selecting ? selectedIds.has(photo.id) : undefined}
               onClick={() => (selecting ? toggle(photo.id) : openPhoto(index))}
             >
               <img src={imageUrl(photo.thumb_key)} alt="" loading="lazy" crossOrigin="anonymous" />
             </button>
-            <span className="caption">{photo.guest_name}</span>
           </li>
         ))}
       </ul>

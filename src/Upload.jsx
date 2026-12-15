@@ -4,7 +4,6 @@ import { uploadPhoto, uploadRotatingPhoto } from "./api.js";
 import { EVENTS } from "./config.js";
 import { useText } from "./i18n.js";
 import { preparePhoto } from "./preparePhoto.js";
-import { load, save } from "./storage.js";
 import UploadDone from "./UploadDone.jsx";
 
 // The admin's extra choice: photos for the rotating blocks on the home page.
@@ -13,7 +12,7 @@ const ROTATING_PHOTO_EDGE = 1200; // the blocks are small, so this opens quickly
 
 const canSend = (item) => item.status === "waiting" || item.status === "failed";
 
-async function sendPhoto(item, { guestName, event, token, onLoginExpired }) {
+async function sendPhoto(item, { event, token, onLoginExpired }) {
   const forHome = event === HOME;
   let prepared;
   try {
@@ -23,7 +22,7 @@ async function sendPhoto(item, { guestName, event, token, onLoginExpired }) {
   }
   try {
     if (forHome) await uploadRotatingPhoto({ id: item.id, prepared, token });
-    else await uploadPhoto({ id: item.id, prepared, guestName, event });
+    else await uploadPhoto({ id: item.id, prepared, event });
     return "done";
   } catch (error) {
     if (forHome && error.status === 401) onLoginExpired();
@@ -34,7 +33,6 @@ async function sendPhoto(item, { guestName, event, token, onLoginExpired }) {
 export default function Upload({ initialEvent }) {
   const text = useText();
   const { token, setToken } = useAdmin();
-  const [name, setName] = useState(() => load("name"));
   const [event, setEvent] = useState(initialEvent);
   const [items, setItems] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -68,10 +66,8 @@ export default function Upload({ initialEvent }) {
 
   async function submit(e) {
     e.preventDefault();
-    const guestName = name.trim();
-    if (needsLogin || (!forHome && !guestName)) return;
-    if (!forHome) save("name", guestName);
-    const details = { guestName, event, token, onLoginExpired: () => setToken("") };
+    if (needsLogin) return;
+    const details = { event, token, onLoginExpired: () => setToken("") };
     setBusy(true);
 
     // One at a time: phones run out of memory decoding several large photos at once.
@@ -89,19 +85,6 @@ export default function Upload({ initialEvent }) {
 
       <form onSubmit={submit}>
         <fieldset disabled={busy}>
-          {!forHome && (
-            <label>
-              {text.yourName}
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={60}
-                autoComplete="name"
-                required
-              />
-            </label>
-          )}
-
           <fieldset className="choices">
             <legend>{text.whichEvent}</legend>
             {EVENTS.map(({ id }) => (

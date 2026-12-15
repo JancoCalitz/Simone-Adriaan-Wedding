@@ -11,7 +11,7 @@ videos) from their phone, and everything appears in a **day timeline**: a scroll
 day organised by moment (getting ready, ceremony, dinner, speeches, dancing...).
 
 Goals:
-- Very easy for guests: scan, enter a name, pick photos, done. No app, no account.
+- Very easy for guests: scan, pick photos, done. No app, no account.
 - Beautiful and personal to the couple, not a generic file dump.
 - Costs (almost) nothing and stays reliable on the day.
 - Lives on after the wedding as a memory page the couple can revisit.
@@ -36,7 +36,7 @@ The site covers two events, each with its own tab and its own photos:
 | Timeline concept | Photos placed by camera timestamp into the day's schedule |
 | Backup plan | After the wedding, download the whole bucket and copy it to the couple's own Drive |
 | Events | Two tabs: Wedding, and Kitchen Tea / Bachelors. Each photo has an `event` value |
-| Upload code | None. Guests scan, type a name and upload |
+| Upload code | None. Guests scan and upload. No names either: photos show no names |
 | Who sees photos | Anyone with the link, live |
 | Videos | Not now; possibly later |
 | Languages | English and Afrikaans, with a switch |
@@ -134,7 +134,7 @@ CREATE TABLE photos (
   id TEXT PRIMARY KEY,
   object_key TEXT NOT NULL,
   thumb_key TEXT,
-  guest_name TEXT,
+  guest_name TEXT, -- no longer used
   kind TEXT DEFAULT 'photo',
   moment TEXT,
   taken_at TEXT,
@@ -176,7 +176,7 @@ table. Its `messages` table is removed again by `0003_drop_messages.sql`.
    show the kitchen tea photos and two the wedding photos that guests added. All the words are in
    `src/i18n.js`. The admin picks the photos on the site itself,
    so private photos never go into the public repo.
-2. **Upload** (opened by the QR code): enter name, choose photos, see progress, retry failures,
+2. **Upload** (opened by the QR code): choose photos, see progress, retry failures,
    a clear "you can also upload later from home" message.
 3. **Timeline gallery**: the feature above.
 4. **Missions** (optional, phase 4): fun photo prompts with tick-off.
@@ -214,7 +214,7 @@ site to "memory mode" with a thank-you. Consider turning uploads off.
 - Warm, personal, photo-first. Avoid generic template look.
 - Style and colours: **TBD** (ask the owner what Simone and Adriaan like).
 - Mobile first: most guests will be on phones. Large tap targets, simple one-handed upload.
-- Accessible: good contrast, alt text from guest name/moment, works without heavy JavaScript on the home page.
+- Accessible: good contrast, alt text from the time taken, works without heavy JavaScript on the home page.
 - Languages: English and Afrikaans (text is in `src/i18n.js`).
 
 ## 11. Open questions for the owner

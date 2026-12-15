@@ -1,15 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { imageUrl } from "./api.js";
-import { TIME_ZONE } from "./config.js";
+import { timeTaken } from "./dates.js";
 import DownloadButton from "./DownloadButton.jsx";
 import { useText } from "./i18n.js";
 
 const SWIPE_DISTANCE = 50;
-
-const timeTaken = (photo) =>
-  new Intl.DateTimeFormat("en-GB", { timeZone: TIME_ZONE, timeStyle: "short" }).format(
-    new Date(photo.taken_at),
-  );
 
 const isZoomedIn = () => (window.visualViewport?.scale ?? 1) > 1.05;
 
@@ -72,13 +67,11 @@ export default function Lightbox({ photos, index, onMove, onClose, actions }) {
     <dialog
       ref={dialog}
       className="lightbox"
-      aria-label={text.photoBy(photo.guest_name)}
+      aria-label={text.photoAt(timeTaken(photo))}
       onClose={onClose}
     >
       <div className="lightbox-top">
-        <p>
-          {photo.guest_name} · {timeTaken(photo)}
-        </p>
+        <p>{timeTaken(photo)}</p>
         <button type="button" aria-label={text.close} onClick={() => dialog.current.close()}>
           ✕
         </button>
@@ -96,7 +89,7 @@ export default function Lightbox({ photos, index, onMove, onClose, actions }) {
           <img src={imageUrl(photo.thumb_key)} alt="" crossOrigin="anonymous" />
           <img
             src={imageUrl(photo.object_key)}
-            alt={text.photoBy(photo.guest_name)}
+            alt={text.photoAt(timeTaken(photo))}
             crossOrigin="anonymous"
           />
         </div>
