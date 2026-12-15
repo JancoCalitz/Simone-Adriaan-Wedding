@@ -6,7 +6,7 @@ const MONTHS = {
   af: "Januarie Februarie Maart April Mei Junie Julie Augustus September Oktober November Desember",
 };
 
-// "2026-12-18" becomes "18 December 2026" or "18 Desember 2026".
+// "2026-12-19" becomes "19 December 2026" or "19 Desember 2026".
 export function formatDate(date, language) {
   const [year, month, day] = date.split("-").map(Number);
   return `${day} ${MONTHS[language].split(" ")[month - 1]} ${year}`;
