@@ -60,7 +60,7 @@ Setup progress (see section 4):
 - [ ] Secrets `UPLOAD_CODE` and `ADMIN_CODE`
 - [ ] Spending alert
 - [x] Phase 1 code: site, upload, gallery, both tabs, both languages
-- [ ] GitHub Pages switched on (Settings > Pages > Source: GitHub Actions)
+- [x] Site published at `https://jancocalitz.github.io/Simone-Adriaan-Wedding/` (every push to `main` republishes it)
 - [ ] Phase 1 tested with real phone photos
 - [ ] Remaining build phases
 
