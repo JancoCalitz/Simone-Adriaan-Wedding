@@ -61,6 +61,7 @@ Setup progress (see section 4):
 - [ ] Spending alert
 - [x] Phase 1 code: site, upload, gallery, both tabs, both languages
 - [x] Site published at `https://jancocalitz.github.io/Simone-Adriaan-Wedding/` (every push to `main` republishes it)
+- [x] Full-screen photos (swipe, arrows), single and multiple download, admin remove/restore/delete
 - [ ] Phase 1 tested with real phone photos
 - [ ] Remaining build phases
 
@@ -107,7 +108,9 @@ Guest phone --QR--> Static site (GitHub Pages)
   id; stores the file and thumbnail in R2; inserts a row in D1.
 - `GET /api/photos?cursor=...&moment=...` : paged list of non-hidden photos, newest/oldest by `taken_at`.
 - `GET /api/img/:key` : streams an object from R2 with long cache headers (`immutable`).
-- `POST /api/admin/hide` and `DELETE /api/admin/photo/:id` : require `ADMIN_CODE`.
+- `POST /api/admin/login` : swaps `ADMIN_CODE` for a 12-hour login; about 5 tries a minute per visitor.
+- `POST /api/admin/photos` : remove (hide), restore, or delete forever. Only removed photos can be deleted.
+- `GET /api/photos?removed=1` : the removed photos, admin only.
 - `GET /api/health` : simple check.
 
 Rules:
@@ -163,7 +166,8 @@ column (`wedding` or `kitchen-tea`) and an index for it.
 4. **Missions** (optional, phase 4): fun photo prompts with tick-off.
 5. **Guestbook / voice notes** (optional, phase 4).
 6. **Live wall** (optional, phase 4): a fullscreen slideshow of newest photos for a screen at the venue.
-7. **Admin** (hidden, behind `ADMIN_CODE`): hide/delete/move photos, download links.
+7. **Admin** (small button at the bottom right, asks for `ADMIN_CODE`): remove, restore and delete
+   photos inside the gallery. Moving photos between moments comes with the timeline.
 
 ## 9. Build phases
 
@@ -175,8 +179,8 @@ EXIF reading, Worker upload endpoint, photos list endpoint, basic gallery. Test 
 Because the wedding is on 18 December 2026, publishing to GitHub Pages and QR codes (`npm run qr`) were
 moved here from Phase 3. The order before the day is: publish, test on real phones, print the QR codes.
 
-**Phase 2: Timeline.** Schedule config, moment assignment, timeline layout, filters, lightbox,
-lazy loading, admin hide/delete/move.
+**Phase 2: Timeline.** Schedule config, moment assignment, timeline layout, filters, admin move.
+(Full-screen view, lazy loading and admin remove/delete are already done.)
 
 **Phase 3: Polish and safety.** Design pass (section 10), rate limiting, error states, offline/retry
 upload queue, printable QR/seat-card layout.
