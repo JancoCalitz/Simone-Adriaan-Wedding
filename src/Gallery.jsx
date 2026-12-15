@@ -8,6 +8,11 @@ import { useText } from "./i18n.js";
 import { RefreshIcon } from "./icons.jsx";
 import Lightbox from "./Lightbox.jsx";
 
+// Every check counts towards Cloudflare's daily request limit, so not more often.
+const SECONDS_BETWEEN_CHECKS = 30;
+
+const sameList = (a, b) => a.length === b.length && a.every(({ id }, i) => id === b[i].id);
+
 export default function Gallery({ event }) {
   const text = useText();
   const { token, setToken } = useAdmin();
@@ -58,6 +63,57 @@ export default function Gallery({ event }) {
       latestRequest.current++;
     };
   }, [loadPage]);
+
+  // New photos appear by themselves, but never while that would disturb someone: with
+  // a photo open, while selecting, or scrolled far down. It then happens afterwards.
+  const grid = useRef(null);
+  const now = useRef(null);
+  useEffect(() => {
+    const calm = !removedToken && !selecting && openIndex === null && !changing;
+    now.current = { photos, cursor, calm: calm && status !== "loading" };
+  });
+  useEffect(() => {
+    let lastCheck = Date.now();
+    let checking = false;
+
+    const mayUpdate = () =>
+      now.current.calm &&
+      !document.hidden &&
+      grid.current.getBoundingClientRect().top > -window.innerHeight / 2;
+
+    async function check() {
+      const due = Date.now() - lastCheck >= SECONDS_BETWEEN_CHECKS * 1000;
+      if (!due || checking || !mayUpdate()) return;
+      checking = true;
+      const request = latestRequest.current;
+      const before = now.current;
+      try {
+        // As many pages as are on the screen, because a late upload can belong lower down.
+        let list = [];
+        let next = null;
+        do {
+          const page = await fetchPhotos(event, next);
+          list = [...list, ...page.photos];
+          next = page.cursor;
+        } while (next && list.length < before.photos.length);
+
+        const untouched =
+          request === latestRequest.current && now.current.photos === before.photos && mayUpdate();
+        if (untouched) {
+          if (!sameList(list, before.photos)) setPhotos(list);
+          setCursor(next);
+          setStatus("ready");
+        }
+      } catch {
+        // No signal: the next check tries again.
+      }
+      lastCheck = Date.now();
+      checking = false;
+    }
+
+    const timer = setInterval(check, 2000);
+    return () => clearInterval(timer);
+  }, [event]);
 
   // Opening a photo adds a history entry, so the phone's back button closes it.
   useEffect(() => {
@@ -152,7 +208,7 @@ export default function Gallery({ event }) {
         </div>
       </div>
 
-      <ul className="grid">
+      <ul className="grid" ref={grid}>
         {photos.map((photo, index) => (
           <li key={photo.id}>
             <button

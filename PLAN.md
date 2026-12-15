@@ -37,7 +37,7 @@ The site covers two events, each with its own tab and its own photos:
 | Backup plan | After the wedding, download the whole bucket and copy it to the couple's own Drive |
 | Events | Two tabs: Wedding, and Kitchen Tea / Bachelors. Each photo has an `event` value |
 | Upload code | None. Guests scan and upload. No names either: photos show no names |
-| Who sees photos | Anyone with the link, live |
+| Who sees photos | Anyone with the link, live: an open gallery looks for new photos every 30 seconds |
 | Videos | Not now; possibly later |
 | Languages | English and Afrikaans, with a switch |
 | Rejected | Google Drive as storage, Firebase (needs billing plan), Supabase free (1 GB, pauses) |
