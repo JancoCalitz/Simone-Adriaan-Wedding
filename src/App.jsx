@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AdminContext, AdminControl } from "./Admin.jsx";
 import { EVENTS, SITE_NAME, TIME_ZONE } from "./config.js";
 import Gallery from "./Gallery.jsx";
 import { LANGUAGES, TEXT, TextContext, useText } from "./i18n.js";
@@ -60,6 +61,7 @@ function EventPage({ event }) {
 export default function App() {
   const [route, setRoute] = useState(readRoute);
   const [language, setLanguage] = useState(initialLanguage);
+  const [adminToken, setAdminToken] = useState(() => load("adminToken"));
   const text = TEXT[language];
 
   useEffect(() => {
@@ -80,46 +82,56 @@ export default function App() {
     setLanguage(code);
   }
 
+  function changeAdminToken(token) {
+    save("adminToken", token);
+    setAdminToken(token);
+  }
+
   return (
     <TextContext.Provider value={text}>
-      <header>
-        <div className="top-row">
-          <a className="site-name" href="#/wedding">
-            {SITE_NAME}
-          </a>
-          <div className="languages">
-            {LANGUAGES.map((code) => (
-              <button
-                key={code}
-                type="button"
-                className="quiet"
-                lang={code}
-                aria-label={code === "af" ? "Afrikaans" : "English"}
-                aria-pressed={language === code}
-                onClick={() => chooseLanguage(code)}
-              >
-                {code.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        </div>
-        <nav>
-          {EVENTS.map(({ id }) => (
-            <a
-              key={id}
-              href={`#/${id}`}
-              aria-current={route.page === "event" && route.event.id === id ? "page" : undefined}
-            >
-              {text.events[id].tab}
+      <AdminContext.Provider value={{ token: adminToken, setToken: changeAdminToken }}>
+        <header>
+          <div className="top-row">
+            <a className="site-name" href="#/wedding">
+              {SITE_NAME}
             </a>
-          ))}
-        </nav>
-      </header>
-      {route.page === "upload" ? (
-        <Upload key={route.event.id} initialEvent={route.event.id} />
-      ) : (
-        <EventPage event={route.event} />
-      )}
+            <div className="languages">
+              {LANGUAGES.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  className="quiet"
+                  lang={code}
+                  aria-label={code === "af" ? "Afrikaans" : "English"}
+                  aria-pressed={language === code}
+                  onClick={() => chooseLanguage(code)}
+                >
+                  {code.toUpperCase()}
+                </button>
+              ))}
+            </div>
+          </div>
+          <nav>
+            {EVENTS.map(({ id }) => (
+              <a
+                key={id}
+                href={`#/${id}`}
+                aria-current={route.page === "event" && route.event.id === id ? "page" : undefined}
+              >
+                {text.events[id].tab}
+              </a>
+            ))}
+          </nav>
+        </header>
+        {route.page === "upload" ? (
+          <Upload key={route.event.id} initialEvent={route.event.id} />
+        ) : (
+          <EventPage event={route.event} />
+        )}
+        <footer>
+          <AdminControl />
+        </footer>
+      </AdminContext.Provider>
     </TextContext.Provider>
   );
 }

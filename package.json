@@ -9,6 +9,7 @@
     "qr": "node scripts/make-qr.mjs"
   },
   "dependencies": {
+    "client-zip": "^2.6.0",
     "exifr": "^7.1.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
