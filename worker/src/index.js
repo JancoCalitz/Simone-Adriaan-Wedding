@@ -8,13 +8,22 @@ const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 const MAX_THUMB_BYTES = 512 * 1024;
 const MAX_REQUEST_BYTES = MAX_PHOTO_BYTES + MAX_THUMB_BYTES + 16 * 1024;
 const MAX_NAME_LENGTH = 60;
+const MAX_MESSAGE_LENGTH = 1000;
+const MAX_CAPTION_LENGTH = 300;
 const PAGE_SIZE = 40;
+// Places on the home screen, and how many photos each one takes
+const HOME_SLOTS = new Map([
+  ["cover", 5],
+  ["story", 8],
+  ["card-wedding", 1],
+  ["card-kitchen-tea", 1],
+]);
 const MAX_ADMIN_BATCH = 50;
 const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const UUID_PATTERN = new RegExp(`^${UUID}$`);
-const IMAGE_PATH = new RegExp(`^/api/img/((?:photos|thumbs)/${UUID}\\.jpg)$`);
+const IMAGE_PATH = new RegExp(`^/api/img/((?:photos|thumbs|home|home-thumbs)/${UUID}\\.jpg)$`);
 
 class HttpError extends Error {
   constructor(status, code) {
@@ -165,24 +174,45 @@ function readDimension(value) {
   return Number.isInteger(number) && number > 0 && number < 20000 ? number : null;
 }
 
-async function upload(request, env) {
-  await requireUploadCode(request, env);
+function requireId(id) {
+  if (typeof id !== "string" || !UUID_PATTERN.test(id)) throw new HttpError(400, "bad_id");
+}
 
+function readText(value, maxLength) {
+  return String(value ?? "")
+    .trim()
+    .slice(0, maxLength);
+}
+
+async function readPhotoForm(request) {
   const length = Number(request.headers.get("Content-Length"));
   if (!length) throw new HttpError(411, "length_required");
   if (length > MAX_REQUEST_BYTES) throw new HttpError(413, "file_too_large");
 
-  let form;
   try {
-    form = await request.formData();
+    return await request.formData();
   } catch {
     throw new HttpError(400, "bad_form");
   }
+}
 
+async function storePhoto(form, objectKey, thumbKey, env) {
+  const photo = await readJpeg(form.get("photo"), MAX_PHOTO_BYTES);
+  const thumb = await readJpeg(form.get("thumb"), MAX_THUMB_BYTES);
+  const options = { httpMetadata: { contentType: "image/jpeg" } };
+  await Promise.all([
+    env.PHOTOS.put(objectKey, photo, options),
+    env.PHOTOS.put(thumbKey, thumb, options),
+  ]);
+}
+
+async function upload(request, env) {
+  await requireUploadCode(request, env);
+  const form = await readPhotoForm(request);
   const id = form.get("id");
   const event = form.get("event");
-  const guestName = String(form.get("guest_name") ?? "").trim().slice(0, MAX_NAME_LENGTH);
-  if (typeof id !== "string" || !UUID_PATTERN.test(id)) throw new HttpError(400, "bad_id");
+  const guestName = readText(form.get("guest_name"), MAX_NAME_LENGTH);
+  requireId(id);
   if (!EVENTS.has(event)) throw new HttpError(400, "bad_event");
   if (!guestName) throw new HttpError(400, "missing_name");
 
@@ -191,15 +221,9 @@ async function upload(request, env) {
   const existing = await env.DB.prepare("SELECT id FROM photos WHERE id = ?").bind(id).first();
   if (existing) return json({ id });
 
-  const photo = await readJpeg(form.get("photo"), MAX_PHOTO_BYTES);
-  const thumb = await readJpeg(form.get("thumb"), MAX_THUMB_BYTES);
   const objectKey = `photos/${id}.jpg`;
   const thumbKey = `thumbs/${id}.jpg`;
-  const options = { httpMetadata: { contentType: "image/jpeg" } };
-  await Promise.all([
-    env.PHOTOS.put(objectKey, photo, options),
-    env.PHOTOS.put(thumbKey, thumb, options),
-  ]);
+  await storePhoto(form, objectKey, thumbKey, env);
 
   await env.DB.prepare(
     `INSERT INTO photos (id, object_key, thumb_key, guest_name, event, taken_at, width, height)
@@ -220,6 +244,23 @@ async function upload(request, env) {
   return json({ id }, 201);
 }
 
+// Lists are read newest first in pages. A cursor is "<time>_<id>" of the last
+// row on the previous page; readCursor returns [] for the first page.
+function readCursor(url) {
+  const cursor = url.searchParams.get("cursor");
+  if (!cursor) return [];
+  const [time, id] = cursor.split("_");
+  if (!time || !id) throw new HttpError(400, "bad_cursor");
+  return [time, id];
+}
+
+// Lists ask for one row more than a page; if it is there, another page follows.
+function nextCursor(rows, timeColumn) {
+  if (rows.length <= PAGE_SIZE) return null;
+  const last = rows[PAGE_SIZE - 1];
+  return `${last[timeColumn]}_${last.id}`;
+}
+
 async function listPhotos(request, url, env) {
   const event = url.searchParams.get("event");
   if (!EVENTS.has(event)) throw new HttpError(400, "bad_event");
@@ -227,25 +268,125 @@ async function listPhotos(request, url, env) {
   const removed = url.searchParams.get("removed") === "1";
   if (removed) await requireAdmin(request, env);
 
-  // The cursor is "<taken_at>_<id>" of the last photo on the previous page.
-  const cursor = url.searchParams.get("cursor");
-  const [cursorTime, cursorId] = cursor ? cursor.split("_") : [];
-  if (cursor && !(cursorTime && cursorId)) throw new HttpError(400, "bad_cursor");
+  const cursor = readCursor(url);
 
   const { results } = await env.DB.prepare(
     `SELECT id, guest_name, taken_at, width, height, object_key, thumb_key FROM photos
-     WHERE event = ? AND hidden = ? ${cursor ? "AND (taken_at, id) < (?, ?)" : ""}
+     WHERE event = ? AND hidden = ? ${cursor.length ? "AND (taken_at, id) < (?, ?)" : ""}
      ORDER BY taken_at DESC, id DESC LIMIT ?`,
   )
-    .bind(event, removed ? 1 : 0, ...(cursor ? [cursorTime, cursorId] : []), PAGE_SIZE + 1)
+    .bind(event, removed ? 1 : 0, ...cursor, PAGE_SIZE + 1)
     .all();
 
   const photos = results.slice(0, PAGE_SIZE);
-  const last = photos.at(-1);
-  return json({
-    photos,
-    cursor: results.length > PAGE_SIZE ? `${last.taken_at}_${last.id}` : null,
-  });
+  return json({ photos, cursor: nextCursor(results, "taken_at") });
+}
+
+async function listMessages(url, env) {
+  const cursor = readCursor(url);
+  const { results } = await env.DB.prepare(
+    `SELECT id, guest_name, message, created_at FROM messages
+     WHERE hidden = 0 ${cursor.length ? "AND (created_at, id) < (?, ?)" : ""}
+     ORDER BY created_at DESC, id DESC LIMIT ?`,
+  )
+    .bind(...cursor, PAGE_SIZE + 1)
+    .all();
+  const messages = results.slice(0, PAGE_SIZE);
+  return json({ messages, cursor: nextCursor(results, "created_at") });
+}
+
+async function addMessage(request, env) {
+  await requireUploadCode(request, env);
+  const body = await readJson(request);
+  requireId(body.id);
+  const guestName = readText(body.guest_name, MAX_NAME_LENGTH);
+  const message = readText(body.message, MAX_MESSAGE_LENGTH);
+  if (!guestName || !message) throw new HttpError(400, "missing_text");
+  // A retry sends the same id, so it is ignored instead of posting twice.
+  await env.DB.prepare(
+    `INSERT INTO messages (id, guest_name, message, created_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT (id) DO NOTHING`,
+  )
+    .bind(body.id, guestName, message, new Date().toISOString())
+    .run();
+  return json({ id: body.id }, 201);
+}
+
+async function changeMessage(request, env) {
+  await requireAdmin(request, env);
+  const { action, id } = await readJson(request);
+  requireId(id);
+  if (action !== "remove" && action !== "restore") throw new HttpError(400, "bad_action");
+  await env.DB.prepare("UPDATE messages SET hidden = ? WHERE id = ?")
+    .bind(action === "remove" ? 1 : 0, id)
+    .run();
+  return json({ ok: true });
+}
+
+async function listHomePhotos(env) {
+  const { results } = await env.DB.prepare(
+    `SELECT id, slot, object_key, thumb_key, caption_en, caption_af FROM home_photos
+     ORDER BY slot, position, id`,
+  ).all();
+  return json({ photos: results });
+}
+
+async function addHomePhoto(request, env) {
+  await requireAdmin(request, env);
+  const form = await readPhotoForm(request);
+  const id = form.get("id");
+  const slot = form.get("slot");
+  requireId(id);
+  if (!HOME_SLOTS.has(slot)) throw new HttpError(400, "bad_slot");
+
+  const { count, last } = await env.DB.prepare(
+    "SELECT COUNT(*) AS count, COALESCE(MAX(position), 0) AS last FROM home_photos WHERE slot = ?",
+  )
+    .bind(slot)
+    .first();
+  if (count >= HOME_SLOTS.get(slot)) throw new HttpError(409, "slot_full");
+
+  const objectKey = `home/${id}.jpg`;
+  const thumbKey = `home-thumbs/${id}.jpg`;
+  await storePhoto(form, objectKey, thumbKey, env);
+  await env.DB.prepare(
+    "INSERT INTO home_photos (id, slot, object_key, thumb_key, position) VALUES (?, ?, ?, ?, ?)",
+  )
+    .bind(id, slot, objectKey, thumbKey, last + 1)
+    .run();
+  return json({ id }, 201);
+}
+
+async function changeHomePhotos(request, env) {
+  await requireAdmin(request, env);
+  const body = await readJson(request);
+
+  if (body.action === "order") {
+    if (!Array.isArray(body.ids) || !body.ids.length || body.ids.length > MAX_ADMIN_BATCH) {
+      throw new HttpError(400, "bad_ids");
+    }
+    body.ids.forEach(requireId);
+    const update = env.DB.prepare("UPDATE home_photos SET position = ? WHERE id = ?");
+    await env.DB.batch(body.ids.map((id, index) => update.bind(index + 1, id)));
+    return json({ ok: true });
+  }
+
+  requireId(body.id);
+  if (body.action === "caption") {
+    await env.DB.prepare("UPDATE home_photos SET caption_en = ?, caption_af = ? WHERE id = ?")
+      .bind(
+        readText(body.caption_en, MAX_CAPTION_LENGTH),
+        readText(body.caption_af, MAX_CAPTION_LENGTH),
+        body.id,
+      )
+      .run();
+  } else if (body.action === "delete") {
+    await env.PHOTOS.delete([`home/${body.id}.jpg`, `home-thumbs/${body.id}.jpg`]);
+    await env.DB.prepare("DELETE FROM home_photos WHERE id = ?").bind(body.id).run();
+  } else {
+    throw new HttpError(400, "bad_action");
+  }
+  return json({ ok: true });
 }
 
 async function image(key, env) {
@@ -288,10 +429,16 @@ async function route(request, env) {
   if (request.method === "POST") {
     if (path === "/api/upload") return upload(request, env);
     if (path === "/api/admin/login") return login(request, env);
+    if (path === "/api/messages") return addMessage(request, env);
     if (path === "/api/admin/photos") return changePhotos(request, env);
+    if (path === "/api/admin/messages") return changeMessage(request, env);
+    if (path === "/api/admin/home/photo") return addHomePhoto(request, env);
+    if (path === "/api/admin/home") return changeHomePhotos(request, env);
   }
   if (request.method === "GET") {
     if (path === "/api/photos") return listPhotos(request, url, env);
+    if (path === "/api/home") return listHomePhotos(env);
+    if (path === "/api/messages") return listMessages(url, env);
     if (path === "/api/health") return health(env);
     const key = path.match(IMAGE_PATH)?.[1];
     if (key) return image(key, env);
