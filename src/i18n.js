@@ -87,7 +87,7 @@ export const TEXT = {
         tab: "Wedding",
         title: "The Wedding",
         welcome:
-          "There is no official photographer, so your photos tell the story of the day. Please share them here.",
+          "The photographer captured the big moments. You captured the hugs, the laughter and everything in between. Please share your photos here.",
       },
       "kitchen-tea": {
         tab: "Kitchen Tea / Bachelors",
@@ -261,7 +261,7 @@ export const TEXT = {
         tab: "Troue",
         title: "Die Troue",
         welcome:
-          "Daar is nie 'n amptelike fotograaf nie, so julle foto's vertel die storie van die dag. Deel dit asseblief hier.",
+          "Die fotograaf het die groot oomblikke vasgevang. Julle het die drukkies, die gelag en alles tussenin afgeneem. Deel asseblief julle foto's hier.",
       },
       "kitchen-tea": {
         tab: "Kombuistee / Bachelors",

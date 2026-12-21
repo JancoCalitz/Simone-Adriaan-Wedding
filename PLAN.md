@@ -5,7 +5,7 @@
 
 ## 1. What we are building
 
-A keepsake website for Simone and Adriaan's wedding. There is no professional photographer, so
+A keepsake website for Simone and Adriaan's wedding. There was a photographer on the day too, and
 guests' own photos are the record of the day. Guests scan a QR code, upload photos (and short
 videos) from their phone, and everything appears in a **day timeline**: a scrolling story of the
 day organised by moment (getting ready, ceremony, dinner, speeches, dancing...).
