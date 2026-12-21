@@ -108,6 +108,8 @@ Guest phone --QR--> Static site (GitHub Pages)
 ```
 
 ### Worker endpoints (all with a CORS allow-list for the site origin only)
+- `POST /api/original/:id` : stores the full-size JPEG (max 40 MB) for downloads. The browser first wipes the
+  GPS location and leaves the picture untouched. `POST /api/upload` then adds the photo itself.
 - `POST /api/upload` : open to anyone with the link; validates type and size; creates a random
   id; stores the file and thumbnail in R2; inserts a row in D1.
 - `GET /api/photos?cursor=...&moment=...` : paged list of non-hidden photos, newest/oldest by `taken_at`.
@@ -120,9 +122,9 @@ Guest phone --QR--> Static site (GitHub Pages)
 - `GET /api/health` : simple check.
 
 Rules:
-- Object keys: `photos/{id}.jpg`, `thumbs/{id}.jpg`, `videos/{id}.mp4`. `id` is a random UUID, so two guests can never overwrite each other.
+- Object keys: `originals/{id}.jpg` (download), `photos/{id}.jpg` (screen, max 3000 px), `thumbs/{id}.jpg`, `videos/{id}.mp4`. `id` is a random UUID, so two guests can never overwrite each other.
 - Allowed types: JPEG, PNG, WebP, HEIC (converted client-side if possible), MP4/MOV for video.
-- Size limits: images after compression should be under ~3 MB; videos max 30 seconds and a hard size cap. **Verify the current Workers request-body limit in Cloudflare's docs before allowing video through the Worker.** If it is too small, switch videos to presigned direct-to-R2 uploads (needs the R2 API token).
+- Size limits: originals 40 MB, the copy for the screen ~3 MB; videos max 30 seconds and a hard size cap. **Verify the current Workers request-body limit in Cloudflare's docs before allowing video through the Worker.** If it is too small, switch videos to presigned direct-to-R2 uploads (needs the R2 API token).
 - There is no upload code, by the owner's choice: uploading must be as easy as possible. Anyone with the link
   can upload. A high per-network rate limit stops floods, and the admin can remove photos.
 - Never log or return secrets. Never expose the bucket publicly.
@@ -147,7 +149,8 @@ CREATE INDEX idx_photos_taken ON photos(taken_at);
 ```
 Changes after the first version are in `worker/migrations/`. `0001_add_event.sql` adds the `event`
 column (`wedding` or `kitchen-tea`) and an index for it. `0002_home_and_messages.sql` adds the `home_photos`
-table. Its `messages` table is removed again by `0003_drop_messages.sql`.
+table. Its `messages` table is removed again by `0003_drop_messages.sql`. `0004_add_original.sql` adds the
+full-size file (`original_key`, `original_bytes`); photos from before it have none and download the screen copy.
 
 (If `thumb_key` is needed after the first deploy, add it with a migration, not by recreating the table.)
 

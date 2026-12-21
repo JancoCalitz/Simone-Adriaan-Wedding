@@ -116,6 +116,8 @@ export const TEXT = {
     selected: (count) => `${count} selected`,
     download: "Download",
     downloadLimit: (max) => `You can download up to ${max} photos at a time.`,
+    downloadTooLarge:
+      "These photos are too large to download together. Please select fewer at a time.",
     preparing: (done, total) => `Getting ${done} of ${total}…`,
     savePhotos: "Save now",
     downloadFailed: "Failed. Try again",
@@ -154,6 +156,8 @@ export const TEXT = {
     back: "Back to the photos",
     whichEvent: "Which day are the photos from?",
     choosePhotos: "Choose photos",
+    fullSize:
+      "For the best quality, choose the photos straight from your phone. Photos that were sent on WhatsApp are smaller.",
     upload: (count) => (count === 1 ? "Upload 1 photo" : `Upload ${count} photos`),
     progress: (done, total) => `${done} of ${total} uploaded`,
     keepOpen: "Please keep this page open until it is done.",
@@ -290,6 +294,8 @@ export const TEXT = {
     selected: (count) => `${count} gekies`,
     download: "Laai af",
     downloadLimit: (max) => `Jy kan tot ${max} foto's op 'n slag aflaai.`,
+    downloadTooLarge:
+      "Hierdie foto's is te groot om saam af te laai. Kies asseblief minder op 'n slag.",
     preparing: (done, total) => `Kry ${done} van ${total}…`,
     savePhotos: "Stoor nou",
     downloadFailed: "Het misluk. Probeer weer",
@@ -328,6 +334,8 @@ export const TEXT = {
     back: "Terug na die foto's",
     whichEvent: "Van watter dag is die foto's?",
     choosePhotos: "Kies foto's",
+    fullSize:
+      "Vir die beste gehalte, kies die foto's direk van jou foon af. Foto's wat op WhatsApp gestuur is, is kleiner.",
     upload: (count) => (count === 1 ? "Laai 1 foto op" : `Laai ${count} foto's op`),
     progress: (done, total) => `${done} van ${total} opgelaai`,
     keepOpen: "Hou asseblief hierdie bladsy oop totdat dit klaar is.",

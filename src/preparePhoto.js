@@ -1,12 +1,17 @@
 import exifr from "exifr";
 import { TIME_ZONE_OFFSET } from "./config.js";
+import { removeLocation } from "./removeLocation.js";
 
-// These are the only photos of the day, so keep enough detail to print.
+// The copy for looking at on the screen; downloads use the original.
 const PHOTO_EDGE = 3000;
 const PHOTO_QUALITIES = [0.88, 0.78, 0.65];
 const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
 const THUMB_EDGE = 720; // also used for the photo blocks on the home page
 const THUMB_QUALITY = 0.75;
+
+const ORIGINAL_MAX_BYTES = 40 * 1024 * 1024; // must match MAX_ORIGINAL_BYTES in the Worker
+const ORIGINAL_QUALITY = 0.95;
+const CANVAS_MAX_PIXELS = 16_000_000; // iPhones return an empty picture above about 16.7 million
 
 async function readTakenAt(file) {
   try {
@@ -48,6 +53,31 @@ function toJpeg(canvas, quality) {
       quality,
     );
   });
+}
+
+// The full-size file for downloads, without the place where it was taken. Files that are
+// not a normal JPEG are saved again as one, at full size and high quality.
+export async function prepareOriginal(file) {
+  if (file.size <= ORIGINAL_MAX_BYTES) {
+    try {
+      return await removeLocation(file);
+    } catch {
+      // Not a JPEG that can be cleaned safely.
+    }
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const { naturalWidth: width, naturalHeight: height } = image;
+    const scale = Math.min(1, Math.sqrt(CANVAS_MAX_PIXELS / (width * height)));
+    return await toJpeg(draw(image, Math.max(width, height) * scale), ORIGINAL_QUALITY);
+  } catch {
+    return null; // the copy for the screen is then also the download
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 // Re-encoding also drops the GPS location that phones store inside photos.

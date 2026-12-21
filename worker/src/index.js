@@ -4,6 +4,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 const EVENTS = new Set(["wedding", "kitchen-tea"]);
 
+const MAX_ORIGINAL_BYTES = 40 * 1024 * 1024;
 const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 const MAX_THUMB_BYTES = 512 * 1024;
 const MAX_REQUEST_BYTES = MAX_PHOTO_BYTES + MAX_THUMB_BYTES + 16 * 1024;
@@ -19,10 +20,11 @@ const ADMIN_SESSION_MS = 12 * 60 * 60 * 1000;
 
 const UUID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const UUID_PATTERN = new RegExp(`^${UUID}$`);
-const IMAGE_PATH = new RegExp(`^/api/img/((?:photos|thumbs|home|home-thumbs)/${UUID}\\.jpg)$`);
+const IMAGE_PATH = new RegExp(`^/api/img/((?:photos|originals|thumbs|home|home-thumbs)/${UUID}\\.jpg)$`);
 
 // The admin adds these on the upload page, or by hand in the Cloudflare dashboard with any name.
 const ROTATING_FOLDER = "rotating/";
+const ORIGINAL_PATH = new RegExp(`^/api/original/(${UUID})$`);
 const ROTATING_PATH = /^\/api\/img\/rotating\/([^/]+)$/;
 const IMAGE_TYPES = new Map([
   ["jpg", "image/jpeg"],
@@ -143,13 +145,14 @@ async function changePhotos(request, env) {
   } else if (action === "delete") {
     // Only photos that were removed first can be deleted for good.
     const { results } = await env.DB.prepare(
-      `SELECT id, object_key, thumb_key FROM photos WHERE hidden = 1 AND id IN (${marks})`,
+      `SELECT id, object_key, thumb_key, original_key FROM photos WHERE hidden = 1 AND id IN (${marks})`,
     )
       .bind(...ids)
       .all();
     if (results.length) {
       // Files go first: if this fails halfway, the rows are still there to try again.
-      await env.PHOTOS.delete(results.flatMap((row) => [row.object_key, row.thumb_key]));
+      const files = results.flatMap((row) => [row.object_key, row.thumb_key, row.original_key]);
+      await env.PHOTOS.delete(files.filter(Boolean));
       await env.DB.batch(
         results.map((row) => env.DB.prepare("DELETE FROM photos WHERE id = ?").bind(row.id)),
       );
@@ -212,6 +215,38 @@ async function storePhoto(form, objectKey, thumbKey, env) {
   ]);
 }
 
+const originalKey = (id) => `originals/${id}.jpg`;
+
+async function photoExists(id, env) {
+  return Boolean(await env.DB.prepare("SELECT id FROM photos WHERE id = ?").bind(id).first());
+}
+
+// The full-size file comes first, on its own. It goes straight to storage without being
+// read here, so a large file costs hardly any processing time or memory.
+async function uploadOriginal(request, id, env) {
+  await limitGuestPosts(request, env);
+  const length = Number(request.headers.get("Content-Length"));
+  if (!length) throw new HttpError(411, "length_required");
+  if (length > MAX_ORIGINAL_BYTES) throw new HttpError(413, "file_too_large");
+  if (await photoExists(id, env)) throw new HttpError(409, "already_uploaded");
+  await env.PHOTOS.put(originalKey(id), request.body, {
+    httpMetadata: { contentType: "image/jpeg" },
+  });
+  return json({ id }, 201);
+}
+
+// Returns the size of a stored original.
+async function checkOriginal(id, env) {
+  const object = await env.PHOTOS.get(originalKey(id), { range: { offset: 0, length: 3 } });
+  if (!object) throw new HttpError(409, "original_missing");
+  const [a, b, c] = new Uint8Array(await object.arrayBuffer());
+  if (a !== 0xff || b !== 0xd8 || c !== 0xff) {
+    await env.PHOTOS.delete(originalKey(id));
+    throw new HttpError(415, "not_a_jpeg");
+  }
+  return object.size;
+}
+
 async function upload(request, env) {
   await limitGuestPosts(request, env);
   const form = await readPhotoForm(request);
@@ -222,16 +257,18 @@ async function upload(request, env) {
 
   // The browser picks the id, so retrying after a lost response cannot create a
   // duplicate. An id that is already stored is never overwritten.
-  const existing = await env.DB.prepare("SELECT id FROM photos WHERE id = ?").bind(id).first();
-  if (existing) return json({ id });
+  if (await photoExists(id, env)) return json({ id });
+
+  const originalBytes = form.get("has_original") === "1" ? await checkOriginal(id, env) : null;
 
   const objectKey = `photos/${id}.jpg`;
   const thumbKey = `thumbs/${id}.jpg`;
   await storePhoto(form, objectKey, thumbKey, env);
 
   await env.DB.prepare(
-    `INSERT INTO photos (id, object_key, thumb_key, event, taken_at, width, height)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO photos (id, object_key, thumb_key, event, taken_at, width, height,
+       original_key, original_bytes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       id,
@@ -241,6 +278,8 @@ async function upload(request, env) {
       readTakenAt(form.get("taken_at")),
       readDimension(form.get("width")),
       readDimension(form.get("height")),
+      originalBytes && originalKey(id),
+      originalBytes,
     )
     .run();
 
@@ -274,7 +313,8 @@ async function listPhotos(request, url, env) {
   const cursor = readCursor(url);
 
   const { results } = await env.DB.prepare(
-    `SELECT id, taken_at, width, height, object_key, thumb_key FROM photos
+    `SELECT id, taken_at, width, height, object_key, thumb_key, original_key, original_bytes
+     FROM photos
      WHERE event = ? AND hidden = ? ${cursor.length ? "AND (taken_at, id) < (?, ?)" : ""}
      ORDER BY taken_at DESC, id DESC LIMIT ?`,
   )
@@ -428,6 +468,8 @@ async function route(request, env) {
   if (request.method === "OPTIONS") return preflight();
   if (request.method === "POST") {
     if (path === "/api/upload") return upload(request, env);
+    const originalId = path.match(ORIGINAL_PATH)?.[1];
+    if (originalId) return uploadOriginal(request, originalId, env);
     if (path === "/api/admin/login") return login(request, env);
     if (path === "/api/admin/photos") return changePhotos(request, env);
     if (path === "/api/admin/home/photo") return addHomePhoto(request, env);

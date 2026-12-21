@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useAdmin } from "./Admin.jsx";
 import { changePhotos, fetchPhotos, imageUrl } from "./api.js";
 import DownloadButton from "./DownloadButton.jsx";
-import { MAX_DOWNLOAD } from "./download.js";
+import { isTooLarge, MAX_DOWNLOAD } from "./download.js";
 import { timeTaken } from "./dates.js";
 import { useText } from "./i18n.js";
 import { RefreshIcon } from "./icons.jsx";
@@ -32,6 +32,9 @@ export default function Gallery({ event }) {
 
   const selecting = selectedIds !== null;
   const selected = selecting ? photos.filter((photo) => selectedIds.has(photo.id)) : [];
+
+  const tooMany = selected.length > MAX_DOWNLOAD;
+  const tooLarge = !tooMany && isTooLarge(selected);
 
   const loadPage = useCallback(
     async (from) => {
@@ -260,10 +263,11 @@ export default function Gallery({ event }) {
           <DownloadButton
             key={selected.map((photo) => photo.id).join()}
             photos={selected}
-            disabled={selected.length === 0 || selected.length > MAX_DOWNLOAD}
+            disabled={selected.length === 0 || tooMany || tooLarge}
           />
           {adminButtons(selected)}
-          {selected.length > MAX_DOWNLOAD && <p>{text.downloadLimit(MAX_DOWNLOAD)}</p>}
+          {tooMany && <p>{text.downloadLimit(MAX_DOWNLOAD)}</p>}
+          {tooLarge && <p>{text.downloadTooLarge}</p>}
         </div>
       )}
 

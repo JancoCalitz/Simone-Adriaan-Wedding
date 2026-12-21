@@ -3,7 +3,7 @@ import { useAdmin } from "./Admin.jsx";
 import { uploadPhoto, uploadRotatingPhoto } from "./api.js";
 import { EVENTS } from "./config.js";
 import { useText } from "./i18n.js";
-import { preparePhoto } from "./preparePhoto.js";
+import { prepareOriginal, preparePhoto } from "./preparePhoto.js";
 import UploadDone from "./UploadDone.jsx";
 import { useScreenAwake } from "./useScreenAwake.js";
 
@@ -16,14 +16,16 @@ const canSend = (item) => item.status === "waiting" || item.status === "failed";
 async function sendPhoto(item, { event, token, onLoginExpired }) {
   const forHome = event === HOME;
   let prepared;
+  let original;
   try {
     prepared = await preparePhoto(item.file, forHome ? ROTATING_PHOTO_EDGE : undefined);
+    if (!forHome) original = await prepareOriginal(item.file);
   } catch {
     return "unreadable";
   }
   try {
     if (forHome) await uploadRotatingPhoto({ id: item.id, prepared, token });
-    else await uploadPhoto({ id: item.id, prepared, event });
+    else await uploadPhoto({ id: item.id, prepared, original, event });
     return "done";
   } catch (error) {
     if (forHome && error.status === 401) onLoginExpired();
@@ -119,6 +121,7 @@ export default function Upload({ initialEvent }) {
             {text.choosePhotos}
             <input type="file" accept="image/*" multiple onChange={addFiles} />
           </label>
+          <p className="hint">{text.fullSize}</p>
         </fieldset>
 
         <ul className="files">

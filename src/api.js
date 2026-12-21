@@ -1,6 +1,7 @@
 import { API_URL } from "./config.js";
 
 const UPLOAD_TIMEOUT_MS = 120_000;
+const ORIGINAL_TIMEOUT_MS = 600_000; // full-size files take long on a weak signal
 
 export class ApiError extends Error {
   constructor(status) {
@@ -55,25 +56,36 @@ export async function changePhotos(action, ids, token) {
   }
 }
 
-async function postPhoto(path, prepared, fields, headers) {
-  const form = new FormData();
-  for (const [name, value] of Object.entries(fields)) form.set(name, value);
-  form.set("photo", prepared.photo, "photo.jpg");
-  form.set("thumb", prepared.thumb, "thumb.jpg");
-
+async function postBody(path, body, headers, timeout) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), UPLOAD_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeout);
   try {
-    await request(path, { method: "POST", headers, body: form, signal: controller.signal });
+    await request(path, { method: "POST", headers, body, signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
 }
 
-export function uploadPhoto({ id, prepared, event }) {
+async function postPhoto(path, prepared, fields, headers) {
+  const form = new FormData();
+  for (const [name, value] of Object.entries(fields)) form.set(name, value);
+  form.set("photo", prepared.photo, "photo.jpg");
+  form.set("thumb", prepared.thumb, "thumb.jpg");
+  await postBody(path, form, headers, UPLOAD_TIMEOUT_MS);
+}
+
+// Originals that arrived, so that trying a photo again does not send its large file twice.
+const sentOriginals = new Set();
+
+export async function uploadPhoto({ id, prepared, original, event }) {
+  if (original && !sentOriginals.has(id)) {
+    const headers = { "Content-Type": "image/jpeg" };
+    await postBody(`/api/original/${id}`, original, headers, ORIGINAL_TIMEOUT_MS);
+    sentOriginals.add(id);
+  }
   const { takenAt, width, height } = prepared;
-  const fields = { id, event, taken_at: takenAt, width, height };
-  return postPhoto("/api/upload", prepared, fields);
+  const fields = { id, event, taken_at: takenAt, width, height, has_original: original ? 1 : 0 };
+  await postPhoto("/api/upload", prepared, fields);
 }
 
 export async function fetchHome() {

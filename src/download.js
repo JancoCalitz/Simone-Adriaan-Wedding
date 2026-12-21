@@ -5,6 +5,13 @@ import { isAppleMobile } from "./platform.js";
 
 // Phones hold all of these in memory at once, so keep the number modest.
 export const MAX_DOWNLOAD = 50;
+const MEGABYTE = 1024 * 1024;
+
+export function isTooLarge(photos) {
+  const isPhone = window.matchMedia("(pointer: coarse)").matches;
+  const total = photos.reduce((sum, photo) => sum + (photo.original_bytes ?? MEGABYTE), 0);
+  return photos.length > 1 && total > (isPhone ? 200 : 500) * MEGABYTE;
+}
 
 // Example: 2026-12-18_15-30_1a2b3c4d.jpg, so files sort by time taken.
 function fileName(photo) {
@@ -19,7 +26,7 @@ function fileName(photo) {
 export async function fetchFiles(photos, onProgress) {
   const files = [];
   for (const photo of photos) {
-    const blob = await fetchImage(photo.object_key);
+    const blob = await fetchImage(photo.original_key ?? photo.object_key);
     files.push(
       new File([blob], fileName(photo), {
         type: "image/jpeg",
