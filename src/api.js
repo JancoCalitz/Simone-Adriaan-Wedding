@@ -56,6 +56,20 @@ export async function changePhotos(action, ids, token) {
   }
 }
 
+// All files together, in bytes
+export async function fetchStorageUsed(token) {
+  let total = 0;
+  let cursor = null;
+  do {
+    const query = cursor ? `?${new URLSearchParams({ cursor })}` : "";
+    const response = await request(`/api/admin/storage${query}`, { headers: bearer(token) });
+    const batch = await response.json();
+    total += batch.bytes;
+    cursor = batch.cursor;
+  } while (cursor);
+  return total;
+}
+
 async function postBody(path, body, headers, timeout) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);

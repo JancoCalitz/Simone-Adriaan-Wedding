@@ -119,6 +119,8 @@ Guest phone --QR--> Static site (GitHub Pages)
 - `GET /api/photos?removed=1` : the removed photos, admin only.
 - `GET /api/home` : photos picked for the home screen. `POST /api/admin/home/photo` adds one;
   `POST /api/admin/home` changes the order or words, or deletes one.
+- `GET /api/admin/storage` : size of all files, admin only. The site shows it as a bar after login and warns
+  from 80% of the free 10 GB.
 - `GET /api/health` : simple check.
 
 Rules:

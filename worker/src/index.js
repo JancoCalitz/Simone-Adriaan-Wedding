@@ -442,6 +442,16 @@ async function image(key, env) {
   });
 }
 
+// Adds up one batch of at most 1000 files; the browser asks for the next one with the
+// cursor, so that even many photos stay within the processing time of one request.
+async function storageUsed(request, url, env) {
+  await requireAdmin(request, env);
+  const cursor = url.searchParams.get("cursor") ?? undefined;
+  const batch = await env.PHOTOS.list({ cursor });
+  const bytes = batch.objects.reduce((sum, { size }) => sum + size, 0);
+  return json({ bytes, cursor: batch.truncated ? batch.cursor : null });
+}
+
 async function check(name, operation) {
   try {
     await operation();
@@ -479,6 +489,7 @@ async function route(request, env) {
   if (request.method === "GET") {
     if (path === "/api/photos") return listPhotos(request, url, env);
     if (path === "/api/home") return listHomePhotos(env);
+    if (path === "/api/admin/storage") return storageUsed(request, url, env);
     if (path === "/api/health") return health(env);
     const key = path.match(IMAGE_PATH)?.[1] ?? rotatingKey(path);
     if (key) return image(key, env);

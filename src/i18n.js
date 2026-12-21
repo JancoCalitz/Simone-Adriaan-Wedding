@@ -121,6 +121,11 @@ export const TEXT = {
     preparing: (done, total) => `Getting ${done} of ${total}…`,
     savePhotos: "Save now",
     downloadFailed: "Failed. Try again",
+    storage: {
+      used: (used, free) => `Storage: ${used.toFixed(2)} GB of the free ${free} GB used`,
+      near: "The free storage is almost full. Uploads will keep working, but above 10 GB Cloudflare charges about $0.02 per GB per month.",
+      over: "The free storage is full. Uploads still work, but Cloudflare now charges about $0.02 per GB per month for the extra space.",
+    },
     admin: {
       homePhotos: "Home page (rotating photos)",
       logInAgain: "Please log in as admin again at the bottom of the page.",
@@ -299,6 +304,12 @@ export const TEXT = {
     preparing: (done, total) => `Kry ${done} van ${total}…`,
     savePhotos: "Stoor nou",
     downloadFailed: "Het misluk. Probeer weer",
+    storage: {
+      used: (used, free) =>
+        `Stoorplek: ${used.toFixed(2).replace(".", ",")} GB van die gratis ${free} GB gebruik`,
+      near: "Die gratis stoorplek is amper vol. Oplaai sal aanhou werk, maar bo 10 GB vra Cloudflare omtrent $0,02 per GB per maand.",
+      over: "Die gratis stoorplek is vol. Oplaai werk nog, maar Cloudflare vra nou omtrent $0,02 per GB per maand vir die ekstra plek.",
+    },
     admin: {
       homePhotos: "Tuisblad (wisselende foto's)",
       logInAgain: "Meld asseblief weer onder aan die bladsy as admin aan.",

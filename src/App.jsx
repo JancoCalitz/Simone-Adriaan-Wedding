@@ -7,6 +7,7 @@ import Home from "./Home.jsx";
 import { LANGUAGES, TEXT, TextContext, useText } from "./i18n.js";
 import Install from "./Install.jsx";
 import { load, save } from "./storage.js";
+import StorageBar from "./StorageBar.jsx";
 import Upload from "./Upload.jsx";
 
 // Pages live after the "#" because GitHub Pages only serves one HTML file:
@@ -115,6 +116,7 @@ export default function App() {
               </a>
             ))}
           </nav>
+          <StorageBar page={`${route.page} ${route.event?.id}`} />
         </header>
         {route.page === "home" && <Home />}
         {route.page === "event" && <EventPage event={route.event} />}
